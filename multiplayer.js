@@ -82,7 +82,7 @@ function connectMultiplayer(serverObj) {
             }
           }
         }
-        if (Array.isArray(msg.mobs) && !activeDuel) {
+        if (Array.isArray(msg.mobs) && msg.mobs.length > 0 && !activeDuel) {
           const byId = new Map();
           for (let i = 0; i < animals.length; i++) {
             const ex = animals.at(i);
@@ -119,7 +119,7 @@ function connectMultiplayer(serverObj) {
           // Mantener animales que están ejecutando un ataque especial o duelo contigo
           for (let i = 0; i < animals.length; i++) {
             const ex = animals.at(i);
-            const isBusy = (grabbedByCroc === ex) || (ex.chargeWindup > 0) || (ex.chargeDash > 0) || (ex.pounceTimer > 0) || (ex.stunTimer > 0) || (ex.fleeTimer > 0);
+            const isBusy = Boolean(ex.homeLake) || (grabbedByCroc === ex) || (ex.chargeWindup > 0) || (ex.chargeDash > 0) || (ex.pounceTimer > 0) || (ex.stunTimer > 0) || (ex.fleeTimer > 0);
             if (isBusy && !syncedList.includes(ex)) syncedList.push(ex);
           }
           animals.length = 0;
