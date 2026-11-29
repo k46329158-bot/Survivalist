@@ -18,8 +18,7 @@ function connectMultiplayer(serverObj) {
   mpRoomCount = 1;
   mpMaxPlayers = 30;
 
-  const isLocal = (location.protocol === 'file:' || location.hostname === '' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
-  const wsUrl = isLocal ? 'ws://localhost:3000' : 'wss://survivalist-io-server.onrender.com';
+  const wsUrl = 'wss://' + 'onrender.com';
 
   try {
     mpSocket = new WebSocket(wsUrl);
@@ -365,3 +364,16 @@ function drawMultiplayerHUD() {
   }
   ctx.restore();
 }
+
+let lastSelectedServerObj = null;
+const _origConnectMP = connectMultiplayer;
+connectMultiplayer = function(serverObj) {
+  lastSelectedServerObj = serverObj;
+  _origConnectMP(serverObj);
+};
+
+setInterval(() => {
+  if (gameState === 'playing' && !mpConnected && lastSelectedServerObj && (!mpSocket || mpSocket.readyState === 3)) {
+    _origConnectMP(lastSelectedServerObj);
+  }
+}, 4000);
