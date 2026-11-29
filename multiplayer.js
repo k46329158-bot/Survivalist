@@ -82,6 +82,29 @@ function connectMultiplayer(serverObj) {
             }
           }
         }
+        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
+        if (msg.buildings) {
+          if (Array.isArray(msg.buildings.cabins)) {
+            for (let i = 0; i < msg.buildings.cabins.length; i++) {
+              const sc = msg.buildings.cabins.at(i);
+              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
+              else {
+                cabins.at(i).woodCurrent = sc.woodCurrent;
+                cabins.at(i).doorOpen = sc.doorOpen;
+              }
+            }
+          }
+          if (Array.isArray(msg.buildings.structures)) {
+            for (let i = 0; i < msg.buildings.structures.length; i++) {
+              const ss = msg.buildings.structures.at(i);
+              if (!structures.at(i)) structures.push(Object.assign({}, ss));
+              else {
+                structures.at(i).woodCur = ss.woodCur;
+                structures.at(i).stoneCur = ss.stoneCur;
+              }
+            }
+          }
+        }
         if (Array.isArray(msg.mobs) && msg.mobs.length > 0 && !activeDuel) {
           // Sincronizar suavemente por índice con los animales de la semilla del servidor sin borrar nunca los existentes
           for (let i = 0; i < msg.mobs.length && i < animals.length; i++) {
