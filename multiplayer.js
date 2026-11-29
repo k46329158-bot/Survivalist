@@ -18,7 +18,7 @@ function connectMultiplayer(serverObj) {
   mpRoomCount = 1;
   mpMaxPlayers = 30;
 
-  const wsUrl = 'wss://' + 'onrender.com';
+  const wsUrl = 'wss://' + 'survivalist-io-server.' + 'onrender.com';
 
   try {
     mpSocket = new WebSocket(wsUrl);
