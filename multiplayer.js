@@ -83,6 +83,47 @@ function connectMultiplayer(serverObj) {
           }
         }
         if (Array.isArray(msg.mobs) && msg.mobs.length > 0 && !activeDuel) {
+          // Sincronizar suavemente por índice con los animales de la semilla del servidor sin borrar nunca los existentes
+          for (let i = 0; i < msg.mobs.length && i < animals.length; i++) {
+            const sm = msg.mobs.at(i);
+            const local = animals.at(i);
+            if (!local || local.homeLake) continue;
+            const isBusy = (grabbedByCroc === local) || (local.chargeWindup > 0) || (local.chargeDash > 0) || (local.pounceTimer > 0) || (local.stunTimer > 0) || (local.fleeTimer > 0);
+            if (!isBusy && local.type === sm.type) {
+              local.serverId = sm.id;
+              local.targetX = sm.x;
+              local.targetY = sm.y;
+              local.targetAngle = sm.angle;
+              local.hp = Math.min(local.hp, sm.hp);
+              local.isMoving = sm.isMoving;
+              local.isFlying = sm.isFlying;
+            }
+          }
+        }
+        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
+        if (msg.buildings) {
+          if (Array.isArray(msg.buildings.cabins)) {
+            for (let i = 0; i < msg.buildings.cabins.length; i++) {
+              const sc = msg.buildings.cabins.at(i);
+              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
+              else {
+                cabins.at(i).woodCurrent = sc.woodCurrent;
+                cabins.at(i).doorOpen = sc.doorOpen;
+              }
+            }
+          }
+          if (Array.isArray(msg.buildings.structures)) {
+            for (let i = 0; i < msg.buildings.structures.length; i++) {
+              const ss = msg.buildings.structures.at(i);
+              if (!structures.at(i)) structures.push(Object.assign({}, ss));
+              else {
+                structures.at(i).woodCur = ss.woodCur;
+                structures.at(i).stoneCur = ss.stoneCur;
+              }
+            }
+          }
+        }
+        if (Array.isArray(msg.mobs) && msg.mobs.length > 0 && !activeDuel) {
           const byId = new Map();
           for (let i = 0; i < animals.length; i++) {
             const ex = animals.at(i);
