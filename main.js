@@ -251,7 +251,8 @@ function loop() {
   }
   if (player.isAttacking) { player.attackProgress += player.attackSpeed; if (player.attackProgress >= 1) { player.isAttacking = false; player.attackProgress = 0; } }
   if (typeof updateDuel === 'function') updateDuel();
-  if (!activeDuel && !mpConnected) updateAnimals(now, eq);
+  if (typeof smoothSyncOnlineAnimals === 'function') smoothSyncOnlineAnimals();
+  if (!activeDuel) updateAnimals(now, eq);
   if (gameState === 'playing' && playerPoisonTimer > 0) {
     playerPoisonTimer--;
     playerPoisonTick++;

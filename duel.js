@@ -157,6 +157,7 @@ function finishDuelVictory() {
     gainXP(75);
     spawnParrySparks(mob.x, mob.y, true);
     effects.push({ x: mob.x, y: mob.y - 48, text: '🏆 ¡ESCORPIÓN PARTIDO EN DOS! (+75 XP)', color: '#76ff03', life: 55 });
+    if (typeof mpConnected !== 'undefined' && mpConnected && mpSocket && mpSocket.readyState === 1 && mob.serverId) { mpSocket.send(JSON.stringify({ type: 'mob_hit', mobId: mob.serverId, dmg: 9999 })); }
     const idx = animals.indexOf(mob);
     if (idx !== -1) animals.splice(idx, 1);
   } else {
@@ -188,6 +189,7 @@ function updateDuel() {
       player.y = mob.y + Math.sin(activeDuel.angle) * 76;
       mob.hp = 0;
       slicedScorpions.push({ x: mob.x, y: mob.y, angle: mob.angle, splitDist: 4, life: 110, maxLife: 110 });
+      if (typeof mpConnected !== 'undefined' && mpConnected && mpSocket && mpSocket.readyState === 1 && mob.serverId) { mpSocket.send(JSON.stringify({ type: 'mob_hit', mobId: mob.serverId, dmg: 9999 })); }
       const idx = animals.indexOf(mob);
       if (idx !== -1) animals.splice(idx, 1);
       spawnKatanaSlash(mob.x, mob.y, activeDuel.angle + 0.3);

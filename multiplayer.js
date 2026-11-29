@@ -82,6 +82,72 @@ function connectMultiplayer(serverObj) {
             }
           }
         }
+        if (Array.isArray(msg.mobs) && !activeDuel) {
+          const byId = new Map();
+          for (let i = 0; i < animals.length; i++) {
+            const ex = animals.at(i);
+            if (ex.serverId) byId.set(ex.serverId, ex);
+          }
+          const syncedList = new Array();
+          for (let i = 0; i < msg.mobs.length; i++) {
+            const sm = msg.mobs.at(i);
+            let local = byId.get(sm.id);
+            if (!local) {
+              local = {
+                serverId: sm.id,
+                x: sm.x, y: sm.y, targetX: sm.x, targetY: sm.y,
+                angle: sm.angle, targetAngle: sm.angle,
+                type: sm.type, hp: sm.hp, maxHp: sm.maxHp, radius: sm.radius,
+                meat: sm.meat, dmg: sm.dmg, stunTimer: sm.stunTimer,
+                animTime: Math.random() * 10, isMoving: sm.isMoving,
+                isFlying: sm.isFlying, isHiding: (sm.type === 'crocodile'),
+                attackCooldown: 0, wanderTimer: 60,
+                aggro: (sm.type === 'wolf' || sm.type === 'scorpion' || sm.type === 'leopard' || sm.type === 'crocodile'),
+                pounceTimer: 0, chargeWindup: 0, chargeDash: 0, chargeAngle: 0, fleeTimer: 0
+              };
+            } else {
+              // Guardar objetivo suave para interpolar a 60 FPS sin temblor
+              local.targetX = sm.x;
+              local.targetY = sm.y;
+              local.targetAngle = sm.angle;
+              local.hp = Math.min(local.hp, sm.hp);
+              local.isMoving = sm.isMoving;
+              local.isFlying = sm.isFlying;
+            }
+            syncedList.push(local);
+          }
+          // Mantener animales que están ejecutando un ataque especial o duelo contigo
+          for (let i = 0; i < animals.length; i++) {
+            const ex = animals.at(i);
+            const isBusy = (grabbedByCroc === ex) || (ex.chargeWindup > 0) || (ex.chargeDash > 0) || (ex.pounceTimer > 0) || (ex.stunTimer > 0) || (ex.fleeTimer > 0);
+            if (isBusy && !syncedList.includes(ex)) syncedList.push(ex);
+          }
+          animals.length = 0;
+          for (let i = 0; i < syncedList.length; i++) animals.push(syncedList.at(i));
+        }
+        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
+        if (msg.buildings) {
+          if (Array.isArray(msg.buildings.cabins)) {
+            for (let i = 0; i < msg.buildings.cabins.length; i++) {
+              const sc = msg.buildings.cabins.at(i);
+              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
+              else {
+                cabins.at(i).woodCurrent = sc.woodCurrent;
+                cabins.at(i).doorOpen = sc.doorOpen;
+              }
+            }
+          }
+          if (Array.isArray(msg.buildings.structures)) {
+            for (let i = 0; i < msg.buildings.structures.length; i++) {
+              const ss = msg.buildings.structures.at(i);
+              if (!structures.at(i)) structures.push(Object.assign({}, ss));
+              else {
+                structures.at(i).woodCur = ss.woodCur;
+                structures.at(i).stoneCur = ss.stoneCur;
+              }
+            }
+          }
+        }
         if (Array.isArray(msg.mobs) && !activeDuel && !grabbedByCroc) {
           const byId = new Map();
           for (let i = 0; i < animals.length; i++) {
@@ -186,6 +252,7 @@ function connectMultiplayer(serverObj) {
         if (typeof spawnMobDeathAnim === 'function') spawnMobDeathAnim({ x: msg.x, y: msg.y, angle: 0, type: msg.mobType, radius: 24 });
         effects.push({ x: msg.x, y: msg.y - 35, text: '+' + (msg.meat || 1) + ' Carne', color: '#ffcc80', life: 38 });
       } else if (msg.type === 'mob_attack_you') {
+        if (msg.mobType === 'boar' || msg.mobType === 'leopard' || msg.mobType === 'scorpion' || msg.mobType === 'crocodile') return;
         const eqNow = getEquippedType();
         if (player.isBlocking && (eqNow === 'katana' || eqNow === 'fists')) {
           spawnParrySparks(player.x, player.y, true);
@@ -377,3 +444,20 @@ setInterval(() => {
     _origConnectMP(lastSelectedServerObj);
   }
 }, 4000);
+
+function smoothSyncOnlineAnimals() {
+  if (!mpConnected) return;
+  for (let i = 0; i < animals.length; i++) {
+    const a = animals.at(i);
+    const isSpecialActive = (grabbedByCroc === a) || (a.chargeWindup > 0) || (a.chargeDash > 0) || (a.pounceTimer > 0) || (a.stunTimer > 0) || (a.fleeTimer > 0);
+    if (!isSpecialActive && typeof a.targetX === 'number') {
+      a.x += (a.targetX - a.x) * 0.18;
+      a.y += (a.targetY - a.y) * 0.18;
+      let diff = a.targetAngle - a.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      a.angle += diff * 0.22;
+      a.animTime += 0.05;
+    }
+  }
+}
