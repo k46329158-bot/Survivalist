@@ -6,8 +6,10 @@ let mpMaxPlayers = 30;
 let isChatOpen = false;
 let chatInputText = '';
 const chatMessages = new Array();
+let lastSelectedServerObj = null;
 
 function connectMultiplayer(serverObj) {
+  lastSelectedServerObj = serverObj;
   if (mpSocket) {
     try { mpSocket.close(); } catch (e) {}
     mpSocket = null;
@@ -17,7 +19,6 @@ function connectMultiplayer(serverObj) {
 
   mpRoomCount = 1;
   mpMaxPlayers = 30;
-
   const wsUrl = 'wss://' + 'survivalist-io-server.' + 'onrender.com';
 
   try {
@@ -32,7 +33,7 @@ function connectMultiplayer(serverObj) {
         skin: player.skinColor,
         helmet: player.helmet || 'none'
       }));
-      effects.push({ x: player.x, y: player.y - 55, text: '🌐 Sala: ' + serverObj.name + ' (30 cupos)', color: '#76ff03', life: 48 });
+      effects.push({ x: player.x, y: player.y - 55, text: '🌐 Conectado: ' + serverObj.name, color: '#76ff03', life: 45 });
     };
 
     mpSocket.onmessage = (ev) => {
@@ -47,7 +48,20 @@ function connectMultiplayer(serverObj) {
         effects.push({ x: player.x, y: player.y - 55, text: '⚠️ Servidor lleno (30/30)', color: '#ff5252', life: 55 });
         return;
       }
-      if (msg.type === 'state') {
+      if (msg.type === 'welcome') {
+        myPlayerId = msg.id;
+      } else if (msg.type === 'clan_invite') {
+        pendingClanInvite = { fromId: msg.fromId, fromName: msg.fromName, clan: msg.clan };
+      } else if (msg.type === 'war_declared') {
+        activeWarAlert = { labelA: msg.labelA, labelB: msg.labelB, activeTime: msg.activeTime, announcedStart: false };
+        if (typeof playWarTrumpet === 'function') playWarTrumpet();
+        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
+      } else if (msg.type === 'take_pvp_dmg') {
+        const finalPvpDmg = Math.max(2, Math.round(msg.dmg * (1 - (HELMET_DEFENSE[player.helmet] || 0))));
+        player.hp = Math.max(0, player.hp - finalPvpDmg);
+        spawnParrySparks(player.x, player.y, false);
+        effects.push({ x: player.x, y: player.y - 38, text: '-' + finalPvpDmg + ' HP (' + msg.fromName + ')', color: '#ff1744', life: 32 });
+      } else if (msg.type === 'state') {
         mpRoomCount = msg.roomCount || (msg.players.length + 1);
         mpMaxPlayers = msg.maxPlayers || 30;
         const activeIds = new Set();
@@ -60,277 +74,6 @@ function connectMultiplayer(serverObj) {
           if (!activeIds.has(id)) remotePlayers.delete(id);
         }
         if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
-        if (msg.buildings) {
-          if (Array.isArray(msg.buildings.cabins)) {
-            for (let i = 0; i < msg.buildings.cabins.length; i++) {
-              const sc = msg.buildings.cabins.at(i);
-              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
-              else {
-                cabins.at(i).woodCurrent = sc.woodCurrent;
-                cabins.at(i).doorOpen = sc.doorOpen;
-              }
-            }
-          }
-          if (Array.isArray(msg.buildings.structures)) {
-            for (let i = 0; i < msg.buildings.structures.length; i++) {
-              const ss = msg.buildings.structures.at(i);
-              if (!structures.at(i)) structures.push(Object.assign({}, ss));
-              else {
-                structures.at(i).woodCur = ss.woodCur;
-                structures.at(i).stoneCur = ss.stoneCur;
-              }
-            }
-          }
-        }
-        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
-        if (msg.buildings) {
-          if (Array.isArray(msg.buildings.cabins)) {
-            for (let i = 0; i < msg.buildings.cabins.length; i++) {
-              const sc = msg.buildings.cabins.at(i);
-              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
-              else {
-                cabins.at(i).woodCurrent = sc.woodCurrent;
-                cabins.at(i).doorOpen = sc.doorOpen;
-              }
-            }
-          }
-          if (Array.isArray(msg.buildings.structures)) {
-            for (let i = 0; i < msg.buildings.structures.length; i++) {
-              const ss = msg.buildings.structures.at(i);
-              if (!structures.at(i)) structures.push(Object.assign({}, ss));
-              else {
-                structures.at(i).woodCur = ss.woodCur;
-                structures.at(i).stoneCur = ss.stoneCur;
-              }
-            }
-          }
-        }
-        if (Array.isArray(msg.mobs) && msg.mobs.length > 0 && !activeDuel) {
-          // Sincronizar suavemente por índice con los animales de la semilla del servidor sin borrar nunca los existentes
-          for (let i = 0; i < msg.mobs.length && i < animals.length; i++) {
-            const sm = msg.mobs.at(i);
-            const local = animals.at(i);
-            if (!local || local.homeLake) continue;
-            const isBusy = (grabbedByCroc === local) || (local.chargeWindup > 0) || (local.chargeDash > 0) || (local.pounceTimer > 0) || (local.stunTimer > 0) || (local.fleeTimer > 0);
-            if (!isBusy && local.type === sm.type) {
-              local.serverId = sm.id;
-              local.targetX = sm.x;
-              local.targetY = sm.y;
-              local.targetAngle = sm.angle;
-              local.hp = Math.min(local.hp, sm.hp);
-              local.isMoving = sm.isMoving;
-              local.isFlying = sm.isFlying;
-            }
-          }
-        }
-        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
-        if (msg.buildings) {
-          if (Array.isArray(msg.buildings.cabins)) {
-            for (let i = 0; i < msg.buildings.cabins.length; i++) {
-              const sc = msg.buildings.cabins.at(i);
-              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
-              else {
-                cabins.at(i).woodCurrent = sc.woodCurrent;
-                cabins.at(i).doorOpen = sc.doorOpen;
-              }
-            }
-          }
-          if (Array.isArray(msg.buildings.structures)) {
-            for (let i = 0; i < msg.buildings.structures.length; i++) {
-              const ss = msg.buildings.structures.at(i);
-              if (!structures.at(i)) structures.push(Object.assign({}, ss));
-              else {
-                structures.at(i).woodCur = ss.woodCur;
-                structures.at(i).stoneCur = ss.stoneCur;
-              }
-            }
-          }
-        }
-        if (Array.isArray(msg.mobs) && msg.mobs.length > 0 && !activeDuel) {
-          const byId = new Map();
-          for (let i = 0; i < animals.length; i++) {
-            const ex = animals.at(i);
-            if (ex.serverId) byId.set(ex.serverId, ex);
-          }
-          const syncedList = new Array();
-          for (let i = 0; i < msg.mobs.length; i++) {
-            const sm = msg.mobs.at(i);
-            let local = byId.get(sm.id);
-            if (!local) {
-              local = {
-                serverId: sm.id,
-                x: sm.x, y: sm.y, targetX: sm.x, targetY: sm.y,
-                angle: sm.angle, targetAngle: sm.angle,
-                type: sm.type, hp: sm.hp, maxHp: sm.maxHp, radius: sm.radius,
-                meat: sm.meat, dmg: sm.dmg, stunTimer: sm.stunTimer,
-                animTime: Math.random() * 10, isMoving: sm.isMoving,
-                isFlying: sm.isFlying, isHiding: (sm.type === 'crocodile'),
-                attackCooldown: 0, wanderTimer: 60,
-                aggro: (sm.type === 'wolf' || sm.type === 'scorpion' || sm.type === 'leopard' || sm.type === 'crocodile'),
-                pounceTimer: 0, chargeWindup: 0, chargeDash: 0, chargeAngle: 0, fleeTimer: 0
-              };
-            } else {
-              // Guardar objetivo suave para interpolar a 60 FPS sin temblor
-              local.targetX = sm.x;
-              local.targetY = sm.y;
-              local.targetAngle = sm.angle;
-              local.hp = Math.min(local.hp, sm.hp);
-              local.isMoving = sm.isMoving;
-              local.isFlying = sm.isFlying;
-            }
-            syncedList.push(local);
-          }
-          // Mantener animales que están ejecutando un ataque especial o duelo contigo
-          for (let i = 0; i < animals.length; i++) {
-            const ex = animals.at(i);
-            const isBusy = Boolean(ex.homeLake) || (grabbedByCroc === ex) || (ex.chargeWindup > 0) || (ex.chargeDash > 0) || (ex.pounceTimer > 0) || (ex.stunTimer > 0) || (ex.fleeTimer > 0);
-            if (isBusy && !syncedList.includes(ex)) syncedList.push(ex);
-          }
-          animals.length = 0;
-          for (let i = 0; i < syncedList.length; i++) animals.push(syncedList.at(i));
-        }
-        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
-        if (msg.buildings) {
-          if (Array.isArray(msg.buildings.cabins)) {
-            for (let i = 0; i < msg.buildings.cabins.length; i++) {
-              const sc = msg.buildings.cabins.at(i);
-              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
-              else {
-                cabins.at(i).woodCurrent = sc.woodCurrent;
-                cabins.at(i).doorOpen = sc.doorOpen;
-              }
-            }
-          }
-          if (Array.isArray(msg.buildings.structures)) {
-            for (let i = 0; i < msg.buildings.structures.length; i++) {
-              const ss = msg.buildings.structures.at(i);
-              if (!structures.at(i)) structures.push(Object.assign({}, ss));
-              else {
-                structures.at(i).woodCur = ss.woodCur;
-                structures.at(i).stoneCur = ss.stoneCur;
-              }
-            }
-          }
-        }
-        if (Array.isArray(msg.mobs) && !activeDuel && !grabbedByCroc) {
-          const byId = new Map();
-          for (let i = 0; i < animals.length; i++) {
-            const ex = animals.at(i);
-            if (ex.serverId) byId.set(ex.serverId, ex);
-          }
-          const syncedList = new Array();
-          for (let i = 0; i < msg.mobs.length; i++) {
-            const sm = msg.mobs.at(i);
-            let local = byId.get(sm.id);
-            if (!local) {
-              local = {
-                serverId: sm.id, x: sm.x, y: sm.y, angle: sm.angle,
-                type: sm.type, hp: sm.hp, maxHp: sm.maxHp, radius: sm.radius,
-                meat: sm.meat, dmg: sm.dmg, stunTimer: sm.stunTimer,
-                animTime: Math.random() * 10, isMoving: sm.isMoving,
-                isFlying: sm.isFlying, isHiding: false, attackCooldown: 0,
-                pounceTimer: 0, chargeWindup: 0, chargeDash: 0, chargeAngle: 0
-              };
-            } else {
-              local.x += (sm.x - local.x) * 0.45;
-              local.y += (sm.y - local.y) * 0.45;
-              local.angle = sm.angle;
-              local.hp = sm.hp;
-              local.stunTimer = sm.stunTimer;
-              local.isMoving = sm.isMoving;
-              local.isFlying = sm.isFlying;
-              local.animTime += 0.15;
-            }
-            syncedList.push(local);
-          }
-          animals.length = 0;
-          for (let i = 0; i < syncedList.length; i++) animals.push(syncedList.at(i));
-        }
-      } else if (msg.type === 'welcome') {
-        myPlayerId = msg.id;
-      } else if (msg.type === 'clan_invite') {
-        pendingClanInvite = { fromId: msg.fromId, fromName: msg.fromName, clan: msg.clan };
-      } else if (msg.type === 'war_declared') {
-        activeWarAlert = { labelA: msg.labelA, labelB: msg.labelB, activeTime: msg.activeTime, announcedStart: false };
-        if (typeof playWarTrumpet === 'function') playWarTrumpet();
-        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
-        if (msg.buildings) {
-          if (Array.isArray(msg.buildings.cabins)) {
-            for (let i = 0; i < msg.buildings.cabins.length; i++) {
-              const sc = msg.buildings.cabins.at(i);
-              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
-              else {
-                cabins.at(i).woodCurrent = sc.woodCurrent;
-                cabins.at(i).doorOpen = sc.doorOpen;
-              }
-            }
-          }
-          if (Array.isArray(msg.buildings.structures)) {
-            for (let i = 0; i < msg.buildings.structures.length; i++) {
-              const ss = msg.buildings.structures.at(i);
-              if (!structures.at(i)) structures.push(Object.assign({}, ss));
-              else {
-                structures.at(i).woodCur = ss.woodCur;
-                structures.at(i).stoneCur = ss.stoneCur;
-              }
-            }
-          }
-        }
-        if (Array.isArray(msg.mobs) && !activeDuel && !grabbedByCroc) {
-          const byId = new Map();
-          for (let i = 0; i < animals.length; i++) {
-            const ex = animals.at(i);
-            if (ex.serverId) byId.set(ex.serverId, ex);
-          }
-          const syncedList = new Array();
-          for (let i = 0; i < msg.mobs.length; i++) {
-            const sm = msg.mobs.at(i);
-            let local = byId.get(sm.id);
-            if (!local) {
-              local = {
-                serverId: sm.id, x: sm.x, y: sm.y, angle: sm.angle,
-                type: sm.type, hp: sm.hp, maxHp: sm.maxHp, radius: sm.radius,
-                meat: sm.meat, dmg: sm.dmg, stunTimer: sm.stunTimer,
-                animTime: Math.random() * 10, isMoving: sm.isMoving,
-                isFlying: sm.isFlying, isHiding: false, attackCooldown: 0,
-                pounceTimer: 0, chargeWindup: 0, chargeDash: 0, chargeAngle: 0
-              };
-            } else {
-              local.x += (sm.x - local.x) * 0.45;
-              local.y += (sm.y - local.y) * 0.45;
-              local.angle = sm.angle;
-              local.hp = sm.hp;
-              local.stunTimer = sm.stunTimer;
-              local.isMoving = sm.isMoving;
-              local.isFlying = sm.isFlying;
-              local.animTime += 0.15;
-            }
-            syncedList.push(local);
-          }
-          animals.length = 0;
-          for (let i = 0; i < syncedList.length; i++) animals.push(syncedList.at(i));
-        }
-      } else if (msg.type === 'mob_killed') {
-        addItemToInventory('meat', msg.meat || 1);
-        gainXP(msg.mobType === 'crocodile' ? 80 : 25);
-        if (typeof spawnMobDeathAnim === 'function') spawnMobDeathAnim({ x: msg.x, y: msg.y, angle: 0, type: msg.mobType, radius: 24 });
-        effects.push({ x: msg.x, y: msg.y - 35, text: '+' + (msg.meat || 1) + ' Carne', color: '#ffcc80', life: 38 });
-      } else if (msg.type === 'mob_attack_you') {
-        if (msg.mobType === 'boar' || msg.mobType === 'leopard' || msg.mobType === 'scorpion' || msg.mobType === 'crocodile') return;
-        const eqNow = getEquippedType();
-        if (player.isBlocking && (eqNow === 'katana' || eqNow === 'fists')) {
-          spawnParrySparks(player.x, player.y, true);
-          effects.push({ x: player.x, y: player.y - 35, text: '¡BLOQUEADO!', color: '#00e5ff', life: 28 });
-        } else {
-          const hitDmg = Math.max(1, Math.round((msg.dmg || 12) * (1 - (HELMET_DEFENSE[player.helmet] || 0))));
-          player.hp = Math.max(0, player.hp - hitDmg);
-          effects.push({ x: player.x, y: player.y - 35, text: '-' + hitDmg + ' HP', color: '#ff5252', life: 30 });
-        }
-      } else if (msg.type === 'take_pvp_dmg') {
-        const finalPvpDmg = Math.max(2, Math.round(msg.dmg * (1 - (HELMET_DEFENSE[player.helmet] || 0))));
-        player.hp = Math.max(0, player.hp - finalPvpDmg);
-        spawnParrySparks(player.x, player.y, false);
-        effects.push({ x: player.x, y: player.y - 38, text: '-' + finalPvpDmg + ' HP (' + msg.fromName + ')', color: '#ff1744', life: 32 });
       } else if (msg.type === 'chat') {
         chatMessages.push({ name: msg.name, text: msg.text, time: Date.now() });
         if (chatMessages.length > 6) chatMessages.shift();
@@ -350,6 +93,12 @@ function connectMultiplayer(serverObj) {
     mpConnected = false;
   }
 }
+
+setInterval(() => {
+  if (gameState === 'playing' && !mpConnected && lastSelectedServerObj && (!mpSocket || mpSocket.readyState === 3)) {
+    connectMultiplayer(lastSelectedServerObj);
+  }
+}, 4000);
 
 setInterval(() => {
   if (mpConnected && mpSocket && mpSocket.readyState === 1 && gameState === 'playing') {
@@ -384,18 +133,17 @@ function drawRemotePlayers(ctx) {
     ctx.save();
     ctx.translate(p.x, p.y);
 
-    // Borde/Aura de relación diplomática (Verde = Aliado de clan | Rojo = Enemigo en guerra)
     if (p.relation === 'ally') {
-      ctx.strokeStyle = '#00e676';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#00e676'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(0, 0, player.radius + 9, 0, Math.PI * 2); ctx.stroke();
     } else if (p.relation === 'war_active' || p.relation === 'war_pending') {
-      ctx.strokeStyle = p.relation === 'war_active' ? '#ff1744' : '#ff9100';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = p.relation === 'war_active' ? '#ff1744' : '#ff9100'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(0, 0, player.radius + 9, 0, Math.PI * 2); ctx.stroke();
     }
     const displayTag = p.clan ? ('[' + p.clan + '] ' + p.name) : p.name;
-    ctx.fillStyle = p.relation === 'ally' ? '#00e676' : (p.relation === 'war_active' ? '#ff5252' : '#ffd54f'); ctx.font = 'bold 13px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+
+    ctx.fillStyle = p.relation === 'ally' ? '#00e676' : (p.relation === 'war_active' ? '#ff5252' : '#ffd54f');
+    ctx.font = 'bold 13px "Fredoka", sans-serif'; ctx.textAlign = 'center';
     ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
     ctx.strokeText(displayTag, 0, -player.radius - 25);
     ctx.fillText(displayTag, 0, -player.radius - 25);
@@ -453,7 +201,7 @@ function drawMultiplayerHUD() {
   if (gameState !== 'playing') return;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.roundRect(canvas.width - 235, 60, 215, 28, 8); ctx.fill();
-  ctx.fillStyle = mpConnected ? '#76ff03' : '#b0bec5';
+  ctx.fillStyle = mpConnected ? '#76ff03' : '#ffd54f';
   ctx.font = 'bold 12px "Fredoka", sans-serif'; ctx.textAlign = 'center';
   const statusTxt = mpConnected
     ? ('🟢 Online (' + mpRoomCount + ' / ' + mpMaxPlayers + ' jugadores)')
@@ -468,18 +216,7 @@ function drawMultiplayerHUD() {
     if (now - m.time > 12000 && !isChatOpen) continue;
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.fillRect(20, cy - 15, 310, 20);
-    // Borde/Aura de relación diplomática (Verde = Aliado de clan | Rojo = Enemigo en guerra)
-    if (p.relation === 'ally') {
-      ctx.strokeStyle = '#00e676';
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(0, 0, player.radius + 9, 0, Math.PI * 2); ctx.stroke();
-    } else if (p.relation === 'war_active' || p.relation === 'war_pending') {
-      ctx.strokeStyle = p.relation === 'war_active' ? '#ff1744' : '#ff9100';
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(0, 0, player.radius + 9, 0, Math.PI * 2); ctx.stroke();
-    }
-    const displayTag = p.clan ? ('[' + p.clan + '] ' + p.name) : p.name;
-    ctx.fillStyle = p.relation === 'ally' ? '#00e676' : (p.relation === 'war_active' ? '#ff5252' : '#ffd54f'); ctx.font = 'bold 12px "Fredoka", sans-serif';
+    ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 12px "Fredoka", sans-serif';
     ctx.fillText(m.name + ': ', 26, cy);
     const nameW = ctx.measureText(m.name + ': ').width;
     ctx.fillStyle = '#ffffff';
@@ -494,34 +231,4 @@ function drawMultiplayerHUD() {
     ctx.fillText('> ' + chatInputText + '_', 28, canvas.height - 184);
   }
   ctx.restore();
-}
-
-let lastSelectedServerObj = null;
-const _origConnectMP = connectMultiplayer;
-connectMultiplayer = function(serverObj) {
-  lastSelectedServerObj = serverObj;
-  _origConnectMP(serverObj);
-};
-
-setInterval(() => {
-  if (gameState === 'playing' && !mpConnected && lastSelectedServerObj && (!mpSocket || mpSocket.readyState === 3)) {
-    _origConnectMP(lastSelectedServerObj);
-  }
-}, 4000);
-
-function smoothSyncOnlineAnimals() {
-  if (!mpConnected) return;
-  for (let i = 0; i < animals.length; i++) {
-    const a = animals.at(i);
-    const isSpecialActive = (grabbedByCroc === a) || (a.chargeWindup > 0) || (a.chargeDash > 0) || (a.pounceTimer > 0) || (a.stunTimer > 0) || (a.fleeTimer > 0);
-    if (!isSpecialActive && typeof a.targetX === 'number') {
-      a.x += (a.targetX - a.x) * 0.18;
-      a.y += (a.targetY - a.y) * 0.18;
-      let diff = a.targetAngle - a.angle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      a.angle += diff * 0.22;
-      a.animTime += 0.05;
-    }
-  }
 }
