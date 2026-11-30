@@ -457,7 +457,7 @@ function drawMultiplayerHUD() {
   ctx.font = 'bold 12px "Fredoka", sans-serif'; ctx.textAlign = 'center';
   const statusTxt = mpConnected
     ? ('🟢 Online (' + mpRoomCount + ' / ' + mpMaxPlayers + ' jugadores)')
-    : ('⚪ Solitario (1 / 30) [Enter: Chat]');
+    : ('🟡 Conectando sala... [Enter: Chat]');
   ctx.fillText(statusTxt, canvas.width - 127, 78);
 
   const now = Date.now();

@@ -146,7 +146,16 @@ function renderUpdatesBoard() {
   const titles = { es: '📢 ACTUALIZACIONES', en: '📢 GAME UPDATES', pt: '📢 ATUALIZAÇÕES' };
   const list = GAME_UPDATES[currentLang] || GAME_UPDATES.es;
 
-  let html = '<div style="color:#ffd54f;font-size:15px;font-weight:bold;border-bottom:2px solid #455a64;padding-bottom:6px;">' + (titles[currentLang] || titles.es) + '</div>';
+  const ctrlTitles = { es: '🎮 CONTROLES RÁPIDOS', en: '🎮 QUICK CONTROLS', pt: '🎮 CONTROLES RÁPIDOS' };
+  const ctrlLines = {
+    es: 'WASD: Mover • Clic Izq: Atacar/Talar • Clic Der: Bloquear/Parry • [E]: Inventario/Usar • [R/B/F]: Construir • [V]: Clanes/Guerra • [M]: Mapa • [Enter]: Chat',
+    en: 'WASD: Move • Left Click: Attack/Gather • Right Click: Block/Parry • [E]: Inventory/Use • [R/B/F]: Build • [V]: Clans/War • [M]: Map • [Enter]: Chat',
+    pt: 'WASD: Mover • Clique Esq: Atacar • Clique Dir: Bloquear/Parry • [E]: Inventário • [R/B/F]: Construir • [V]: Clãs/Guerra • [M]: Mapa • [Enter]: Chat'
+  };
+  let html = '<div style="background:#182024;padding:9px 11px;border-radius:8px;border-left:3px solid #00e5ff;margin-bottom:4px;">';
+  html += '<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:3px;">' + (ctrlTitles[currentLang] || ctrlTitles.es) + '</div>';
+  html += '<div style="color:#cfd8dc;font-size:11px;line-height:1.35;">' + (ctrlLines[currentLang] || ctrlLines.es) + '</div></div>';
+  html += '<div style="color:#ffd54f;font-size:15px;font-weight:bold;border-bottom:2px solid #455a64;padding-bottom:6px;">' + (titles[currentLang] || titles.es) + '</div>';
   list.forEach(u => {
     html += '<div style="background:#182024;padding:9px 11px;border-radius:8px;border-left:3px solid #76ff03;">';
     html += '<div style="color:#76ff03;font-size:12px;font-weight:bold;margin-bottom:4px;">' + u.ver + '</div>';
