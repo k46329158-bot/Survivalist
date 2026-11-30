@@ -56,6 +56,46 @@ function connectMultiplayer(serverObj) {
         activeWarAlert = { labelA: msg.labelA, labelB: msg.labelB, activeTime: msg.activeTime, announcedStart: false };
         if (typeof playWarTrumpet === 'function') playWarTrumpet();
         if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
+      } else if (msg.type === 'take_pvp_dmg') {
+        const finalPvpDmg = Math.max(2, Math.round(msg.dmg * (1 - (HELMET_DEFENSE[player.helmet] || 0))));
+        player.hp = Math.max(0, player.hp - finalPvpDmg);
+        spawnParrySparks(player.x, player.y, false);
+        effects.push({ x: player.x, y: player.y - 38, text: '-' + finalPvpDmg + ' HP (' + msg.fromName + ')', color: '#ff1744', life: 32 });
+      } else if (msg.type === 'state') {
+        mpRoomCount = msg.roomCount || (msg.players.length + 1);
+        mpMaxPlayers = msg.maxPlayers || 30;
+        const activeIds = new Set();
+        for (let i = 0; i < msg.players.length; i++) {
+          const p = msg.players.at(i);
+          activeIds.add(p.id);
+          remotePlayers.set(p.id, p);
+        }
+        for (const id of remotePlayers.keys()) {
+          if (!activeIds.has(id)) remotePlayers.delete(id);
+        }
+        if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
+        if (msg.buildings) {
+          if (Array.isArray(msg.buildings.cabins)) {
+            for (let i = 0; i < msg.buildings.cabins.length; i++) {
+              const sc = msg.buildings.cabins.at(i);
+              if (!cabins.at(i)) cabins.push(Object.assign({ roofAlpha: 1.0, doorAngle: 0 }, sc));
+              else {
+                cabins.at(i).woodCurrent = sc.woodCurrent;
+                cabins.at(i).doorOpen = sc.doorOpen;
+              }
+            }
+          }
+          if (Array.isArray(msg.buildings.structures)) {
+            for (let i = 0; i < msg.buildings.structures.length; i++) {
+              const ss = msg.buildings.structures.at(i);
+              if (!structures.at(i)) structures.push(Object.assign({}, ss));
+              else {
+                structures.at(i).woodCur = ss.woodCur;
+                structures.at(i).stoneCur = ss.stoneCur;
+              }
+            }
+          }
+        }
       } else if (msg.type === 'chat') {
         chatMessages.push({ name: msg.name, text: msg.text, time: Date.now() });
         if (chatMessages.length > 6) chatMessages.shift();
@@ -109,7 +149,6 @@ function sendChatMessage(text) {
     mpSocket.send(JSON.stringify({ type: 'chat', name: playerName, text: clean }));
   }
 }
-
 
 function drawRemotePlayers(ctx) {
   for (const p of remotePlayers.values()) {
