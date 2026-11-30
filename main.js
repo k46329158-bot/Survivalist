@@ -157,10 +157,7 @@ function performPrimaryAction() {
     if (Math.hypot(hx - a.x, hy - a.y) < a.radius + 32) {
       a.hp -= dmg; a.x += Math.cos(player.angle) * 16; a.y += Math.sin(player.angle) * 16; if (a.type === 'boar') a.aggro = true;
       effects.push({ x: a.x, y: a.y - 25, text: '-' + dmg, color: '#ff5252', life: 25 });
-      if (mpConnected && mpSocket && mpSocket.readyState === 1 && a.serverId) {
-        mpSocket.send(JSON.stringify({ type: 'mob_hit', mobId: a.serverId, dmg: dmg }));
-        continue;
-      }
+
       if (a.hp <= 0) { addItemToInventory('meat', a.meat); gainXP(a.type === 'crocodile' ? 80 : 25); effects.push({ x: a.x, y: a.y - 40, text: '+' + a.meat + ' Carne', color: '#ffcc80', life: 40 }); if (typeof spawnMobDeathAnim === 'function') spawnMobDeathAnim(a);
         const wasLand = (a.type === 'rabbit' || a.type === 'boar' || a.type === 'wolf'); animals.splice(i, 1); if (wasLand) spawnAnimal(false); }
     }
@@ -252,7 +249,7 @@ function loop() {
   if (player.isAttacking) { player.attackProgress += player.attackSpeed; if (player.attackProgress >= 1) { player.isAttacking = false; player.attackProgress = 0; } }
   if (typeof updateDuel === 'function') updateDuel();
   if (typeof smoothSyncGuestAnimals === 'function') smoothSyncGuestAnimals();
-  if (!activeDuel && (!mpConnected || (typeof amIRoomHost === 'function' && amIRoomHost()))) updateAnimals(now, eq);
+  if (!activeDuel) updateAnimals(now, eq);
   if (gameState === 'playing' && playerPoisonTimer > 0) {
     playerPoisonTimer--;
     playerPoisonTick++;
