@@ -56,6 +56,23 @@ function connectMultiplayer(serverObj) {
         activeWarAlert = { labelA: msg.labelA, labelB: msg.labelB, activeTime: msg.activeTime, announcedStart: false };
         if (typeof playWarTrumpet === 'function') playWarTrumpet();
         if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
+        if (Array.isArray(msg.mobs) && !amIRoomHost() && !activeDuel) {
+          for (let i = 0; i < msg.mobs.length; i++) {
+            const sm = msg.mobs.at(i);
+            const local = animals.at(sm.idx);
+            if (!local) continue;
+            const isBusy = (grabbedByCroc === local) || (local.chargeWindup > 0) || (local.chargeDash > 0) || (local.pounceTimer > 0) || (local.stunTimer > 0) || (local.fleeTimer > 0);
+            if (!isBusy) {
+              local.targetX = sm.x;
+              local.targetY = sm.y;
+              local.targetAngle = sm.angle;
+              local.hp = sm.hp;
+              local.isMoving = sm.isMoving;
+              local.isFlying = sm.isFlying;
+              local.stunTimer = sm.stunTimer;
+            }
+          }
+        }
       } else if (msg.type === 'take_pvp_dmg') {
         const finalPvpDmg = Math.max(2, Math.round(msg.dmg * (1 - (HELMET_DEFENSE[player.helmet] || 0))));
         player.hp = Math.max(0, player.hp - finalPvpDmg);
@@ -74,6 +91,23 @@ function connectMultiplayer(serverObj) {
           if (!activeIds.has(id)) remotePlayers.delete(id);
         }
         if (typeof isDiplomacyOpen !== 'undefined' && isDiplomacyOpen) renderDiplomacyList();
+        if (Array.isArray(msg.mobs) && !amIRoomHost() && !activeDuel) {
+          for (let i = 0; i < msg.mobs.length; i++) {
+            const sm = msg.mobs.at(i);
+            const local = animals.at(sm.idx);
+            if (!local) continue;
+            const isBusy = (grabbedByCroc === local) || (local.chargeWindup > 0) || (local.chargeDash > 0) || (local.pounceTimer > 0) || (local.stunTimer > 0) || (local.fleeTimer > 0);
+            if (!isBusy) {
+              local.targetX = sm.x;
+              local.targetY = sm.y;
+              local.targetAngle = sm.angle;
+              local.hp = sm.hp;
+              local.isMoving = sm.isMoving;
+              local.isFlying = sm.isFlying;
+              local.stunTimer = sm.stunTimer;
+            }
+          }
+        }
       } else if (msg.type === 'chat') {
         chatMessages.push({ name: msg.name, text: msg.text, time: Date.now() });
         if (chatMessages.length > 6) chatMessages.shift();
@@ -125,6 +159,53 @@ function sendChatMessage(text) {
   if (chatMessages.length > 6) chatMessages.shift();
   if (mpConnected && mpSocket && mpSocket.readyState === 1) {
     mpSocket.send(JSON.stringify({ type: 'chat', name: playerName, text: clean }));
+  }
+}
+
+
+function amIRoomHost() {
+  if (!mpConnected || !myPlayerId) return true;
+  for (const id of remotePlayers.keys()) {
+    if (id < myPlayerId) return false;
+  }
+  return true;
+}
+
+// Si soy el Host de la sala, envío las posiciones reales de los animales cercanos cada 100ms
+setInterval(() => {
+  if (mpConnected && mpSocket && mpSocket.readyState === 1 && gameState === 'playing' && amIRoomHost()) {
+    const pack = new Array();
+    for (let i = 0; i < animals.length; i++) {
+      const a = animals.at(i);
+      pack.push({
+        idx: i,
+        x: Math.round(a.x),
+        y: Math.round(a.y),
+        angle: Number(a.angle.toFixed(2)),
+        hp: a.hp,
+        isMoving: a.isMoving,
+        isFlying: Boolean(a.isFlying),
+        stunTimer: a.stunTimer || 0
+      });
+    }
+    mpSocket.send(JSON.stringify({ type: 'mobs_sync', mobs: pack }));
+  }
+}, 100);
+
+function smoothSyncGuestAnimals() {
+  if (!mpConnected || amIRoomHost()) return;
+  for (let i = 0; i < animals.length; i++) {
+    const a = animals.at(i);
+    const isSpecialActive = (grabbedByCroc === a) || (a.chargeWindup > 0) || (a.chargeDash > 0) || (a.pounceTimer > 0) || (a.stunTimer > 0) || (a.fleeTimer > 0);
+    if (!isSpecialActive && typeof a.targetX === 'number') {
+      a.x += (a.targetX - a.x) * 0.25;
+      a.y += (a.targetY - a.y) * 0.25;
+      let diff = a.targetAngle - a.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      a.angle += diff * 0.25;
+      a.animTime += 0.05;
+    }
   }
 }
 
