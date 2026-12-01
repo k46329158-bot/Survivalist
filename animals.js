@@ -1,3 +1,24 @@
+function mobDetRand(uid, salt) {
+  const sec = Math.floor(Date.now() / 1000);
+  let h = (uid * 374761393 + sec * 668265263 + salt * 1442695041) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function getClosestAnyPlayer(ax, ay) {
+  let best = { x: player.x, y: player.y, isLocal: true };
+  let bestD = (gameState === 'playing') ? Math.hypot(player.x - ax, player.y - ay) : 999999;
+  if (typeof remotePlayers !== 'undefined') {
+    for (const rp of remotePlayers.values()) {
+      if (rp.hp > 0) {
+        const d = Math.hypot(rp.x - ax, rp.y - ay);
+        if (d < bestD) { bestD = d; best = { x: rp.x, y: rp.y, isLocal: false }; }
+      }
+    }
+  }
+  return { target: best, dist: bestD };
+}
+
 let playerPoisonTimer = 0, playerPoisonTick = 0;
 let grabbedByCroc = null;
 let crocEscapeProgress = 0;
@@ -112,7 +133,7 @@ function updateAnimals(now, eq) {
     // Si el Leopardo fue derrotado en el duelo, huye despavorido sin atacar
     if (a.fleeTimer && a.fleeTimer > 0) {
       a.fleeTimer--;
-      a.angle = Math.atan2(a.y - player.y, a.x - player.x);
+      a.angle = Math.atan2(a.y - focusP.y, a.x - focusP.x);
       a.x += Math.cos(a.angle) * (a.speed * 1.45);
       a.y += Math.sin(a.angle) * (a.speed * 1.45);
       a.isMoving = true;
@@ -121,7 +142,9 @@ function updateAnimals(now, eq) {
       continue;
     }
 
-    const d = Math.hypot(player.x - a.x, player.y - a.y); let moving = false;
+    const closestInfo = getClosestAnyPlayer(a.x, a.y);
+    const focusP = closestInfo.target;
+    const d = closestInfo.dist; let moving = false;
     const inWater = isPointInWater(a.x, a.y, 0);
     // Buitre: se asusta con solo acercarte y levanta vuelo
     if (a.type === 'vulture') {
@@ -132,7 +155,7 @@ function updateAnimals(now, eq) {
         continue;
       } else a.isFlying = false;
       if (gameState === 'playing' && d < 240 && animalCanSeePlayer(a)) {
-        a.angle = Math.atan2(a.y - player.y, a.x - player.x) + (Math.random() - 0.5) * 0.4;
+        a.angle = Math.atan2(a.y - focusP.y, a.x - focusP.x) + (Math.random() - 0.5) * 0.4;
         a.flyTimer = 130; a.isFlying = true; continue;
       }
     }
@@ -156,7 +179,7 @@ function updateAnimals(now, eq) {
       }
 
       if (gameState === 'playing' && d < 390 && animalCanSeePlayer(a)) {
-        a.angle = Math.atan2(player.y - a.y, player.x - a.x);
+        a.angle = Math.atan2(focusP.y - a.y, focusP.x - a.x);
         // El leopardo pega un salto rápido cuando está a media distancia
         let leapMult = 1.0;
         if (a.type === 'leopard' && d > 95 && d < 220 && a.attackCooldown <= 0) {
@@ -215,7 +238,7 @@ function updateAnimals(now, eq) {
       }
       if (a.chargeWindup > 0) {
         a.chargeWindup--;
-        a.angle = Math.atan2(player.y - a.y, player.x - a.x);
+        a.angle = Math.atan2(focusP.y - a.y, focusP.x - a.x);
         a.chargeAngle = a.angle;
         a.isMoving = false;
         if (a.chargeWindup === 0) a.chargeDash = 26;
@@ -244,7 +267,7 @@ function updateAnimals(now, eq) {
         a.isFlying = false;
       }
       if (gameState === 'playing' && d < 190 && animalCanSeePlayer(a)) {
-        a.angle = Math.atan2(a.y - player.y, a.x - player.x) + (Math.random() - 0.5) * 0.5;
+        a.angle = Math.atan2(a.y - focusP.y, a.x - focusP.x) + (Math.random() - 0.5) * 0.5;
         a.flyTimer = 110;
         a.isFlying = true;
         continue;
@@ -288,7 +311,7 @@ function updateAnimals(now, eq) {
       const maxRange = a.homeLake ? a.homeLake.radius + 130 : 350;
       if (gameState === 'playing' && d < maxRange && distHome < maxRange + 80 && animalCanSeePlayer(a)) {
         a.isHiding = false;
-        a.angle = Math.atan2(player.y - a.y, player.x - a.x);
+        a.angle = Math.atan2(focusP.y - a.y, focusP.x - a.x);
         if (d > player.radius + a.radius + 14) {
           a.x += Math.cos(a.angle) * a.speed;
           a.y += Math.sin(a.angle) * a.speed;
@@ -318,9 +341,9 @@ function updateAnimals(now, eq) {
     }
  const spdMult = inWater ? 0.55 : 1.0;
     if (gameState === 'playing' && a.type === 'rabbit' && d < 220 && animalCanSeePlayer(a)) {
-      a.angle = Math.atan2(a.y - player.y, a.x - player.x); a.x += Math.cos(a.angle) * a.speed * spdMult; a.y += Math.sin(a.angle) * a.speed * spdMult; moving = true;
+      a.angle = Math.atan2(a.y - focusP.y, a.x - focusP.x); a.x += Math.cos(a.angle) * a.speed * spdMult; a.y += Math.sin(a.angle) * a.speed * spdMult; moving = true;
     } else if (gameState === 'playing' && a.aggro && d < 380 && animalCanSeePlayer(a)) {
-      a.angle = Math.atan2(player.y - a.y, player.x - a.x);
+      a.angle = Math.atan2(focusP.y - a.y, focusP.x - a.x);
       if (d > player.radius + a.radius + 8) { a.x += Math.cos(a.angle) * a.speed * spdMult; a.y += Math.sin(a.angle) * a.speed * spdMult; moving = true; }
       else if (a.attackCooldown <= 0) {
         a.attackCooldown = 65;
