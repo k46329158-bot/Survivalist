@@ -1,3 +1,8 @@
+const remoteAnimCache = new Map();
+function getRemoteAnim(id) {
+  if (!remoteAnimCache.has(id)) remoteAnimCache.set(id, { swing: 0, rx: null, ry: null });
+  return remoteAnimCache.get(id);
+}
 const remotePlayers = new Map();
 let mpSocket = null;
 let mpConnected = false;
@@ -152,8 +157,11 @@ function sendChatMessage(text) {
 
 function drawRemotePlayers(ctx) {
   for (const p of remotePlayers.values()) {
+    const anim = getRemoteAnim(p.id);
+    if (anim.rx === null) { anim.rx = p.x; anim.ry = p.y; }
+    else { anim.rx += (p.x - anim.rx) * 0.35; anim.ry += (p.y - anim.ry) * 0.35; }
     ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.translate(anim.rx, anim.ry);
 
     if (p.relation === 'ally') {
       ctx.strokeStyle = '#00e676'; ctx.lineWidth = 4;
@@ -175,9 +183,9 @@ function drawRemotePlayers(ctx) {
     ctx.beginPath(); ctx.roundRect(-26, -player.radius - 17, 52 * Math.max(0, p.hp / (p.maxHp || 100)), 5, 2); ctx.fill();
 
     const r = player.radius;
-    if (p.attacking) p.swingAnim = Math.min(1, (p.swingAnim || 0) + 0.25);
-    else p.swingAnim = Math.max(0, (p.swingAnim || 0) - 0.25);
-    const sw = Math.sin((p.swingAnim || 0) * Math.PI);
+    if (p.attacking) anim.swing = Math.min(1, anim.swing + 0.16);
+    else anim.swing = Math.max(0, anim.swing - 0.16);
+    const sw = Math.sin(anim.swing * Math.PI);
 
     if (p.eq === 'axe' || p.eq === 'pickaxe') {
       ctx.rotate((p.angle || 0) + sw * 0.95);

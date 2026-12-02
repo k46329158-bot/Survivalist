@@ -8,6 +8,7 @@ function updateAnimals(now, eq) {
   if (!mpConnected) return;
   for (let i = 0; i < animals.length; i++) {
     const a = animals[i];
+    if (!a) continue;
     if (typeof a.tx === 'number') {
       a.x += (a.tx - a.x) * 0.25;
       a.y += (a.ty - a.y) * 0.25;
