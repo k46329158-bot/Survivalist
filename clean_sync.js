@@ -31,7 +31,7 @@
         if (typeof prev === 'function') prev.call(this, ev);
         try {
           const msg = JSON.parse(ev.data);
-          if (msg.type === 'state' && Array.isArray(msg.mobs)) {
+          if (false && msg.type === 'state' && Array.isArray(msg.mobs)) {
             const byId = new Map();
             for (let i = 0; i < animals.length; i++) {
               if (animals.at(i).netId) byId.set(animals.at(i).netId, animals.at(i));
