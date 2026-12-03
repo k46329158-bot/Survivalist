@@ -218,8 +218,8 @@ function updateAnimals(now, eq) {
       // 7. PERSECUCIÓN Y ATAQUE NORMAL DE DEPREDADORES
       a.angle = Math.atan2(player.y - a.y, player.x - a.x);
       if (d > player.radius + a.radius + 8) {
-        a.x += Math.cos(a.angle) * a.speed;
-        a.y += Math.sin(a.angle) * a.speed;
+        a.x += Math.cos(a.angle) * (a.speed * 1.35);
+        a.y += Math.sin(a.angle) * (a.speed * 1.35);
         a.isMoving = true;
       } else if (a.attackCooldown <= 0 && gameState === 'playing') {
         a.attackCooldown = 55;
@@ -243,14 +243,14 @@ function updateAnimals(now, eq) {
         a.angle += (Math.random() - 0.5) * 2.4;
       }
       if (a.wanderTimer > 40) {
-        a.x += Math.cos(a.angle) * (a.speed * 0.4);
-        a.y += Math.sin(a.angle) * (a.speed * 0.4);
+        a.x += Math.cos(a.angle) * (a.speed * 0.65);
+        a.y += Math.sin(a.angle) * (a.speed * 0.65);
         a.isMoving = true;
       }
     }
 
     a.x = Math.max(120, Math.min(MAP_SIZE - 120, a.x));
     a.y = Math.max(120, Math.min(MAP_SIZE - 120, a.y));
-    if (a.isMoving) a.animTime += 0.16;
+    if (a.isMoving) a.animTime += 0.08;
   }
 }
