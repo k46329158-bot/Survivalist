@@ -239,7 +239,7 @@ function loop() {
     const spd = (player.isBlocking ? player.baseSpeed * 0.55 : player.baseSpeed) * (playerInWater ? 0.58 : 1.0);
     let dx = 0, dy = 0; if (keys.w) dy -= 1; if (keys.s) dy += 1; if (keys.a) dx -= 1; if (keys.d) dx += 1;
     if (dx !== 0 || dy !== 0) { const l = Math.hypot(dx, dy); player.x += (dx / l) * spd; player.y += (dy / l) * spd; }
-    player.x = Math.max(player.radius, Math.min(MAP_SIZE - player.radius, player.x)); player.y = Math.max(player.radius, Math.min(MAP_SIZE - player.radius, player.y));
+    if (typeof kingdomMode === 'undefined' || kingdomMode === 'exterior') { player.x = Math.max(player.radius, Math.min(MAP_SIZE - player.radius, player.x)); } if (typeof kingdomMode === 'undefined' || kingdomMode === 'exterior') { player.y = Math.max(player.radius, Math.min(MAP_SIZE - player.radius, player.y)); }
     for (let i = 0; i < resources.length; i++) {
     if (typeof kingdomMode !== 'undefined' && kingdomMode !== 'exterior') break; const r = resources.at(i), d = Math.hypot(player.x - r.x, player.y - r.y), m = player.radius + r.radius; if (d < m && d > 0) { player.x += ((player.x - r.x) / d) * (m - d); player.y += ((player.y - r.y) / d) * (m - d); } }
     for (let i = 0; i < structures.length; i++) { const s = structures.at(i); if (s.woodCur < s.woodReq || s.stoneCur < s.stoneReq) continue; const d = Math.hypot(player.x - s.x, player.y - s.y), m = player.radius + s.radius; if (d < m && d > 0) { player.x += ((player.x - s.x) / d) * (m - d); player.y += ((player.y - s.y) / d) * (m - d); } }
@@ -351,7 +351,12 @@ function loop() {
   }
   ctx.strokeStyle = borderColor; ctx.lineWidth = 14; ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
 
-  if (typeof drawExteriorCastle === 'function') drawExteriorCastle(ctx);
+  /* KINGDOM_LAYER */
+  if (typeof kingdomMode !== 'undefined' && kingdomMode !== 'exterior' && typeof drawKingdomWorld === 'function') {
+    drawKingdomWorld(ctx);
+  } else if (typeof drawExteriorCastle === 'function') {
+    drawExteriorCastle(ctx);
+  }
   for (let i = 0; i < cabins.length; i++) drawCabinBaseAndWalls(ctx, cabins.at(i));
   animClock += 0.05;
   for (let i = 0; i < structures.length; i++) {

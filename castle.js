@@ -21,147 +21,274 @@ function checkSpearShieldLock() {
 }
 
 // ==========================================
-// MODELOS VISUALES (De CodePen)
+// 1. ARQUITECTURA DETALLADA DEL PUEBLO
 // ==========================================
-function drawMedievalHouse(ctx, x, y, style) {
+function drawDetailedHouse(ctx, x, y, style) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(0,0,0,0.24)';
+  ctx.beginPath(); ctx.roundRect(-84, -58, 176, 132, 14); ctx.fill();
+
   if (style === 0) {
-    ctx.fillStyle = '#6d4c41'; ctx.strokeStyle = '#261815'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.roundRect(-80, -60, 160, 120, 18); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fbc02d'; ctx.strokeStyle = '#f57f17'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(-70, -50, 140, 100, 14); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#e65100'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(-60, 0); ctx.lineTo(60, 0); ctx.stroke();
-    ctx.fillStyle = '#78909c'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 3;
-    ctx.fillRect(35, -42, 22, 22); ctx.strokeRect(35, -42, 22, 22);
-  } else if (style === 1) {
-    ctx.fillStyle = '#455a64'; ctx.strokeStyle = '#1c2529'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.roundRect(-95, -65, 190, 130, 8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#37474f';
-    ctx.beginPath(); ctx.roundRect(-84, -54, 168, 108, 5); ctx.fill();
-    ctx.fillStyle = '#ff6d00';
-    ctx.beginPath(); ctx.arc(-40, 0, 16, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#263238';
-    ctx.fillRect(-15, 76, 30, 12);
-  } else {
     ctx.fillStyle = '#5d4037'; ctx.strokeStyle = '#261815'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.roundRect(-85, -70, 170, 140, 10); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-82, -62, 164, 124, 18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fbc02d'; ctx.strokeStyle = '#f57f17'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-72, -52, 144, 104, 14); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#f9a825'; ctx.lineWidth = 2;
+    for (let sx = -55; sx <= 55; sx += 22) { ctx.beginPath(); ctx.moveTo(sx, -45); ctx.lineTo(sx, 45); ctx.stroke(); }
+    ctx.strokeStyle = '#e65100'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(-64, 0); ctx.lineTo(64, 0); ctx.stroke();
+    ctx.fillStyle = '#78909c'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 3;
+    ctx.fillRect(36, -44, 24, 24); ctx.strokeRect(36, -44, 24, 24);
+  } else if (style === 1) {
+    ctx.fillStyle = '#37474f'; ctx.strokeStyle = '#102027'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-96, -66, 192, 132, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#455a64';
+    ctx.beginPath(); ctx.roundRect(-84, -54, 168, 108, 5); ctx.fill();
+    ctx.fillStyle = '#ff6d00'; ctx.beginPath(); ctx.arc(-42, 0, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.arc(-42, 0, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#263238'; ctx.fillRect(-18, 76, 32, 13);
+    ctx.fillStyle = '#8d6e63'; ctx.beginPath(); ctx.arc(45, 82, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#4e342e'; ctx.strokeStyle = '#1b0000'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-88, -70, 176, 140, 10); ctx.fill(); ctx.stroke();
     ctx.fillStyle = style === 2 ? '#1565c0' : '#c62828';
-    ctx.beginPath(); ctx.roundRect(-75, -60, 150, 120, 6); ctx.fill();
-    ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(-75, 0); ctx.lineTo(75, 0); ctx.moveTo(0, -60); ctx.lineTo(0, 60); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-78, -60, 156, 120, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 2;
+    for (let ty = -42; ty <= 42; ty += 21) { ctx.beginPath(); ctx.moveTo(-74, ty); ctx.lineTo(74, ty); ctx.stroke(); }
+    ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-78, 0); ctx.lineTo(78, 0); ctx.moveTo(0, -60); ctx.lineTo(0, 60); ctx.stroke();
   }
   ctx.restore();
 }
 
-function drawSoldierUnit(ctx, x, y, angle, isElite) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-  ctx.fillStyle = '#5d4037'; ctx.strokeStyle = '#261815'; ctx.lineWidth = 2.5;
-  ctx.fillRect(-35, 14, 95, 6); ctx.strokeRect(-35, 14, 95, 6);
-  ctx.fillStyle = isElite ? '#ffd54f' : '#cfd8dc';
-  ctx.beginPath(); ctx.moveTo(60, 11); ctx.lineTo(86, 17); ctx.lineTo(60, 23); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = isElite ? '#263238' : '#795548'; ctx.strokeStyle = isElite ? '#ffd54f' : '#263238'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(6, -27, 10, 36, 4); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#f5cba7'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(14, -18, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(14, 18, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = isElite ? '#37474f' : '#90a4ae';
-  ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = isElite ? '#ffd54f' : '#cfd8dc';
-  ctx.fillRect(-3, -18, 6, 36);
+function drawMarketStall(ctx, x, y, colorA) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(-44, -24, 92, 54);
+  ctx.fillStyle = '#6d4c41'; ctx.strokeStyle = '#261815'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-45, -26, 90, 52, 6); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i % 2 === 0 ? colorA : '#fff8e1';
+    ctx.fillRect(-42 + i * 16.8, -23, 16.8, 46);
+  }
   ctx.restore();
 }
 
 // ==========================================
-// ENTRADAS Y SALIDAS DE MAPAS DEL REINO
+// 2. MODELOS DE LUJO (De la primera imagen de CodePen)
+// ==========================================
+function drawDetailedVillager(ctx, x, y, angle, variant, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  const walk = Math.sin(t * 6) * 4;
+  const tunics = new Array('#1565c0', '#6a1b9a', '#2e7d32', '#d84315');
+  const tunicColor = tunics.at(variant % tunics.length);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.arc(-2, 3, 23, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f5cba7'; ctx.strokeStyle = '#261815'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(13 + walk, -18, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(13 - walk, 18, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = tunicColor; ctx.strokeStyle = '#1c2529'; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.strokeStyle = '#4e342e'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(0, 0, 19, -1.1, 1.1); ctx.stroke();
+  ctx.fillStyle = '#ffd54f'; ctx.fillRect(15, -3.5, 5, 7);
+
+  ctx.fillStyle = '#f5cba7'; ctx.strokeStyle = '#261815'; ctx.lineWidth = 2.8;
+  ctx.beginPath(); ctx.arc(3, 0, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  if (variant % 4 === 0) {
+    ctx.fillStyle = '#fbc02d'; ctx.strokeStyle = '#827717'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(2, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f57f17'; ctx.beginPath(); ctx.arc(2, 0, 10, 0, Math.PI * 2); ctx.fill();
+  } else if (variant % 4 === 1) {
+    ctx.fillStyle = '#37474f'; ctx.strokeStyle = '#102027'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, 14.5, Math.PI * 0.45, Math.PI * 1.55); ctx.fill(); ctx.stroke();
+  } else if (variant % 4 === 2) {
+    ctx.fillStyle = '#8d6e63'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(1, -2, 13, 11, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawDetailedSoldier(ctx, x, y, angle, isElite, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.beginPath(); ctx.arc(-2, 4, 25, 0, Math.PI * 2); ctx.fill();
+
+  if (isElite) {
+    ctx.fillStyle = '#880e4f'; ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(-7, 0, 26, Math.PI * 0.55, Math.PI * 1.45); ctx.fill(); ctx.stroke();
+  }
+
+  ctx.save(); ctx.translate(6, 18);
+  ctx.fillStyle = '#5d4037'; ctx.strokeStyle = '#261815'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.roundRect(-42, -3, 102, 6, 2.5); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = isElite ? '#ffd54f' : '#d50000'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(56, 2); ctx.lineTo(44, 9 + Math.sin(t * 8) * 2); ctx.stroke();
+  ctx.fillStyle = isElite ? '#fff59d' : '#eceff1'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(60, -2.5); ctx.quadraticCurveTo(72, -8, 96, 0); ctx.quadraticCurveTo(72, 8, 60, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  ctx.save(); ctx.translate(9, -24); ctx.rotate(-1.05);
+  ctx.fillStyle = isElite ? '#263238' : '#5d4037'; ctx.strokeStyle = '#1c2529'; ctx.lineWidth = 2.8;
+  ctx.beginPath(); ctx.roundRect(-3, -20, 10, 40, 4); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = isElite ? '#ffd54f' : '#cfd8dc'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(6, -18); ctx.quadraticCurveTo(12, 0, 6, 18); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = isElite ? '#ffd54f' : '#90a4ae'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(10, -22, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(14, 18, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = isElite ? '#37474f' : '#607d8b'; ctx.strokeStyle = '#1c2529'; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = isElite ? '#ffb300' : '#b0bec5';
+  ctx.beginPath(); ctx.arc(0, -20, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 20, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = isElite ? '#455a64' : '#cfd8dc';
+  ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = isElite ? '#ffd54f' : '#37474f';
+  ctx.fillRect(10, -10, 4, 20);
+  ctx.fillRect(6, -2, 11, 4);
+  ctx.fillStyle = isElite ? '#ff1744' : '#d32f2f';
+  ctx.beginPath(); ctx.ellipse(-14, 0, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawDetailedKing(ctx, x, y, angle, action, actionTimer, dashAngle, spinAngle, t = 0) {
+  ctx.save(); ctx.translate(x, y);
+  if (action === 'whirlwind') {
+    ctx.save(); ctx.rotate(spinAngle);
+    ctx.strokeStyle = 'rgba(255, 213, 79, 0.8)'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(0, 0, 135, 0, Math.PI * 1.5); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 23, 68, 0.65)'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, 118, Math.PI, Math.PI * 2.4); ctx.stroke();
+    ctx.restore();
+  }
+
+  let renderAngle = angle;
+  if (action === 'slash') renderAngle += Math.sin((1 - actionTimer / 24) * Math.PI) * 1.25;
+  else if (action === 'dash_go') renderAngle = dashAngle;
+  else if (action === 'whirlwind') renderAngle = spinAngle;
+
+  ctx.rotate(renderAngle);
+  const r = 38;
+
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.arc(-4, 6, r + 8, 0, Math.PI * 2); ctx.fill();
+
+  const capeWave = Math.sin(t * 4) * 2.5;
+  ctx.fillStyle = '#b71c1c'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(-12 - capeWave, 0, r + 10, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#212121';
+  [-0.85, -0.68, 0.68, 0.85].forEach(a => {
+    const mx = -12 + Math.cos(Math.PI + a) * (r + 10);
+    const my = Math.sin(Math.PI + a) * (r + 10);
+    ctx.beginPath(); ctx.arc(mx, my, 1.8, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.save();
+  if (action === 'dash_go') ctx.translate(28, 0);
+  else ctx.translate(18, 26);
+  ctx.fillStyle = '#eceff1'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(108, -5.5); ctx.lineTo(126, 0); ctx.lineTo(108, 5.5); ctx.lineTo(0, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(102, 0); ctx.stroke();
+  ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-7, -20, 11, 40, 4); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(20, -28, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(20, 28, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#ffb300'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  [-32, 32].forEach(hy => {
+    ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(0, hy, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d50000';
+    ctx.beginPath(); ctx.arc(0, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.fillStyle = '#ffe0b2'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(4, 0, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#e65100'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(2, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  const gems = new Array('#d50000', '#00c853', '#d50000', '#00b0ff');
+  for (let i = 0; i < 4; i++) {
+    const ga = i * (Math.PI / 2);
+    ctx.fillStyle = gems.at(i);
+    ctx.beginPath(); ctx.arc(2 + Math.cos(ga) * 15, Math.sin(ga) * 15, 3.8, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ==========================================
+// 3. ENTRADAS, SALIDAS E IA DEL REINO
 // ==========================================
 function enterKingdomVillage() {
   kingdomMode = 'village';
   isLeftDown = false; isRightDown = false;
-  player.x = 220; player.y = 550;
+  player.x = 240; player.y = 550;
   camX = player.x; camY = player.y;
   kingdomEntities.length = 0;
   villageHouses.length = 0;
 
-  // Generar casas variadas a ambos lados del largo pueblo
-  let styleIdx = 0;
-  for (let hx = 520; hx <= 3400; hx += 360) {
-    villageHouses.push({ x: hx, y: 250, style: styleIdx % 4 });
-    styleIdx++;
-    villageHouses.push({ x: hx + 140, y: 850, style: styleIdx % 4 });
-    styleIdx++;
+  let st = 0;
+  for (let x = 380; x <= 3250; x += 390) {
+    if (Math.abs(x - 1800) > 320) {
+      villageHouses.push({ x: x, y: 240, style: st++ % 4 });
+      villageHouses.push({ x: x + 120, y: 860, style: st++ % 4 });
+    }
   }
 
-  // Aldeanos IA
-  const shirts = new Array('#0288d1', '#8e24aa', '#2e7d32', '#ef6c00');
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 16; i++) {
     kingdomEntities.push({
-      kind: 'villager',
-      x: 500 + Math.random() * 3000,
-      y: 340 + Math.random() * 420,
-      hp: 40, maxHp: 40,
-      angle: Math.random() * Math.PI * 2,
-      wander: 60 + Math.random() * 80,
-      cd: 0, shirt: shirts.at(i % shirts.length)
+      kind: 'villager', variant: i,
+      x: 420 + Math.random() * 2800, y: 430 + Math.random() * 240,
+      hp: 40, maxHp: 40, angle: Math.random() * Math.PI * 2, wander: 70 + Math.random() * 80, cd: 0
     });
   }
 
-  // Soldados del pueblo
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 10; i++) {
     kingdomEntities.push({
       kind: 'soldier',
-      x: 780 + i * 265,
-      y: 550 + (i % 2 === 0 ? -85 : 85),
-      hp: 80, maxHp: 80,
-      angle: Math.PI,
-      cd: 0
+      x: 780 + i * 260, y: 550 + (i % 2 === 0 ? -85 : 85),
+      hp: 80, maxHp: 80, angle: Math.PI, cd: 0
     });
   }
 
-  effects.push({ x: player.x, y: player.y - 50, text: '🏘️ PUEBLO REAL: Avanza hasta el Palacio al Este', color: '#ffd54f', life: 65 });
+  effects.push({ x: player.x, y: player.y - 50, text: '🏘️ PUEBLO MEDIEVAL: Avanza hasta el Palacio al Este', color: '#ffd54f', life: 65 });
 }
 
 function enterKingdomPalace() {
   kingdomMode = 'palace';
   isLeftDown = false; isRightDown = false;
-  player.x = 220; player.y = 450;
+  player.x = 240; player.y = 450;
   camX = player.x; camY = player.y;
   kingdomEntities.length = 0;
 
-  // Guardias de Élite en los largos pasillos
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 8; i++) {
     kingdomEntities.push({
       kind: 'elite',
-      x: 720 + i * 270,
-      y: 450 + (i % 2 === 0 ? -75 : 75),
-      hp: 115, maxHp: 115,
-      angle: Math.PI,
-      cd: 0
+      x: 720 + i * 280, y: 450 + (i % 2 === 0 ? -75 : 75),
+      hp: 115, maxHp: 115, angle: Math.PI, cd: 0
     });
   }
 
-  // JEFE FINAL: EL REY con sus 3 habilidades
   kingdomEntities.push({
-    kind: 'king',
-    x: 3450,
-    y: 450,
-    hp: 700,
-    maxHp: 700,
-    angle: Math.PI,
-    cd: 50,
-    action: 'idle', // 'idle' | 'slash' | 'dash_warn' | 'dash_go' | 'whirlwind'
-    actionTimer: 0,
-    dashAngle: Math.PI,
-    spinAngle: 0,
-    abilityCycle: 0
+    kind: 'king', x: 3060, y: 450, hp: 700, maxHp: 700, angle: Math.PI, cd: 50,
+    action: 'idle', actionTimer: 0, dashAngle: Math.PI, spinAngle: 0, abilityCycle: 0
   });
 
-  effects.push({ x: player.x, y: player.y - 50, text: '🏰 PASILLOS DEL PALACIO: ¡Derrota al Rey al fondo!', color: '#ff5252', life: 65 });
+  effects.push({ x: player.x, y: player.y - 50, text: '🏰 PALACIO REAL: ¡Derrota al Rey al fondo!', color: '#ff5252', life: 65 });
 }
 
 function exitKingdomToExterior() {
@@ -170,20 +297,16 @@ function exitKingdomToExterior() {
   player.x = EXTERIOR_CASTLE.x;
   player.y = EXTERIOR_CASTLE.y + EXTERIOR_CASTLE.height / 2 + 95;
   camX = player.x; camY = player.y;
-  effects.push({ x: player.x, y: player.y - 45, text: '🌲 Has regresado al mundo exterior', color: '#76ff03', life: 45 });
+  effects.push({ x: player.x, y: player.y - 45, text: '🌲 Regresaste al mundo exterior', color: '#76ff03', life: 45 });
 }
 
 function handleCastlePortalInteract() {
   if (kingdomMode === 'exterior') {
-    const gateX = EXTERIOR_CASTLE.x;
-    const gateY = EXTERIOR_CASTLE.y + EXTERIOR_CASTLE.height / 2 + 25;
-    if (Math.hypot(player.x - gateX, player.y - gateY) < 120) {
-      enterKingdomVillage();
-      return true;
-    }
+    const gateX = EXTERIOR_CASTLE.x, gateY = EXTERIOR_CASTLE.y + EXTERIOR_CASTLE.height / 2 + 25;
+    if (Math.hypot(player.x - gateX, player.y - gateY) < 120) { enterKingdomVillage(); return true; }
   } else if (kingdomMode === 'village') {
     if (player.x < 190) { exitKingdomToExterior(); return true; }
-    if (player.x > 3760) { enterKingdomPalace(); return true; }
+    if (player.x > 3380) { enterKingdomPalace(); return true; }
   } else if (kingdomMode === 'palace') {
     if (player.x < 190) { enterKingdomVillage(); return true; }
   }
@@ -227,18 +350,15 @@ function hitKingdomEntities(hx, hy, dmg) {
   return hitAny;
 }
 
-// ==========================================
-// IA DEL REY (TAJO + DASH CON AVISO + REMOLINO) Y SOLDADOS
-// ==========================================
 function updateKingdomInstance() {
   if (castleUnlockBanner > 0) castleUnlockBanner--;
   if (kingdomMode === 'exterior') return;
 
   if (kingdomMode === 'village') {
-    player.x = Math.max(90, Math.min(3910, player.x));
-    player.y = Math.max(180, Math.min(920, player.y));
+    player.x = Math.max(95, Math.min(3505, player.x));
+    player.y = Math.max(360, Math.min(730, player.y));
   } else if (kingdomMode === 'palace') {
-    player.x = Math.max(90, Math.min(3710, player.x));
+    player.x = Math.max(95, Math.min(3305, player.x));
     player.y = Math.max(210, Math.min(690, player.y));
   }
 
@@ -250,16 +370,14 @@ function updateKingdomInstance() {
     if (e.kind === 'villager') {
       if (d < 160) {
         e.angle = Math.atan2(e.y - player.y, e.x - player.x);
-        e.x += Math.cos(e.angle) * 2.8;
-        e.y += Math.sin(e.angle) * 2.8;
+        e.x += Math.cos(e.angle) * 2.8; e.y += Math.sin(e.angle) * 2.8;
       } else {
         e.wander--;
         if (e.wander <= 0) { e.wander = 70 + Math.random() * 90; e.angle += (Math.random() - 0.5) * 2.5; }
-        e.x += Math.cos(e.angle) * 1.1;
-        e.y += Math.sin(e.angle) * 1.1;
+        e.x += Math.cos(e.angle) * 1.1; e.y += Math.sin(e.angle) * 1.1;
       }
-      e.x = Math.max(260, Math.min(3700, e.x));
-      e.y = Math.max(330, Math.min(770, e.y));
+      e.x = Math.max(240, Math.min(3360, e.x));
+      e.y = Math.max(380, Math.min(710, e.y));
     } else if (e.kind === 'soldier' || e.kind === 'elite') {
       const aggroR = e.kind === 'elite' ? 430 : 350;
       const spd = e.kind === 'elite' ? 4.3 : 3.6;
@@ -267,8 +385,7 @@ function updateKingdomInstance() {
       if (d < aggroR) {
         e.angle = Math.atan2(player.y - e.y, player.x - e.x);
         if (d > 58) {
-          e.x += Math.cos(e.angle) * spd;
-          e.y += Math.sin(e.angle) * spd;
+          e.x += Math.cos(e.angle) * spd; e.y += Math.sin(e.angle) * spd;
         } else if (e.cd <= 0 && gameState === 'playing') {
           e.cd = 55;
           if (player.isBlocking) {
@@ -285,18 +402,11 @@ function updateKingdomInstance() {
     } else if (e.kind === 'king') {
       if (e.actionTimer > 0) {
         e.actionTimer--;
-        if (e.action === 'dash_warn') {
-          // Aviso rojo en el suelo antes de embestir
-          if (e.actionTimer === 0) {
-            e.action = 'dash_go';
-            e.actionTimer = 15;
-            e.hitThisMove = false;
-          }
+        if (e.action === 'dash_warn' && e.actionTimer === 0) {
+          e.action = 'dash_go'; e.actionTimer = 15; e.hitThisMove = false;
         } else if (e.action === 'dash_go') {
-          e.x += Math.cos(e.dashAngle) * 23;
-          e.y += Math.sin(e.dashAngle) * 23;
-          e.x = Math.max(250, Math.min(3620, e.x));
-          e.y = Math.max(230, Math.min(670, e.y));
+          e.x += Math.cos(e.dashAngle) * 23; e.y += Math.sin(e.dashAngle) * 23;
+          e.x = Math.max(240, Math.min(3150, e.x)); e.y = Math.max(220, Math.min(680, e.y));
           if (!e.hitThisMove && Math.hypot(player.x - e.x, player.y - e.y) < 76 && gameState === 'playing') {
             e.hitThisMove = true;
             if (player.isBlocking) {
@@ -312,8 +422,7 @@ function updateKingdomInstance() {
           if (e.actionTimer === 0) { e.action = 'idle'; e.cd = 45; }
         } else if (e.action === 'whirlwind') {
           e.spinAngle += 0.58;
-          e.x += Math.cos(e.angle) * 2.4;
-          e.y += Math.sin(e.angle) * 2.4;
+          e.x += Math.cos(e.angle) * 2.4; e.y += Math.sin(e.angle) * 2.4;
           if (e.actionTimer % 16 === 0 && Math.hypot(player.x - e.x, player.y - e.y) < 138 && gameState === 'playing') {
             if (player.isBlocking) {
               if (typeof spawnParrySparks === 'function') spawnParrySparks(player.x, player.y, false);
@@ -343,29 +452,21 @@ function updateKingdomInstance() {
       } else if (d < 680) {
         e.angle = Math.atan2(player.y - e.y, player.x - e.x);
         if (e.cd <= 0) {
-          // Rotar entre las 3 habilidades especiales del Rey
           const move = e.abilityCycle % 3;
           e.abilityCycle++;
           if (move === 0 && d < 420) {
-            e.action = 'dash_warn';
-            e.actionTimer = 36; // Aviso rojo antes del Dash
-            e.dashAngle = e.angle;
+            e.action = 'dash_warn'; e.actionTimer = 36; e.dashAngle = e.angle;
             effects.push({ x: e.x, y: e.y - 54, text: '⚠️ ¡EL REY PREPARA UN DASH! (ESQUIVA)', color: '#ff1744', life: 36 });
           } else if (move === 1 && d < 220) {
-            e.action = 'whirlwind';
-            e.actionTimer = 54;
-            e.spinAngle = 0;
+            e.action = 'whirlwind'; e.actionTimer = 54; e.spinAngle = 0;
             effects.push({ x: e.x, y: e.y - 54, text: '🌀 ¡REMOLINO REAL!', color: '#ffd54f', life: 40 });
           } else if (d < 125) {
-            e.action = 'slash';
-            e.actionTimer = 24;
+            e.action = 'slash'; e.actionTimer = 24;
           } else {
-            e.x += Math.cos(e.angle) * 3.6;
-            e.y += Math.sin(e.angle) * 3.6;
+            e.x += Math.cos(e.angle) * 3.6; e.y += Math.sin(e.angle) * 3.6;
           }
         } else if (d > 85) {
-          e.x += Math.cos(e.angle) * 3.4;
-          e.y += Math.sin(e.angle) * 3.4;
+          e.x += Math.cos(e.angle) * 3.4; e.y += Math.sin(e.angle) * 3.4;
         }
       }
     }
@@ -373,29 +474,26 @@ function updateKingdomInstance() {
 }
 
 // ==========================================
-// RENDER DEL CASTILLO EXTERIOR E INTERIORES
+// 4. RENDER DEL CASTILLO EXTERIOR E INTERIORES
 // ==========================================
 function drawExteriorCastle(ctx) {
   if (kingdomMode !== 'exterior') return;
   const cx = EXTERIOR_CASTLE.x, cy = EXTERIOR_CASTLE.y;
   const w = EXTERIOR_CASTLE.width, h = EXTERIOR_CASTLE.height;
+  const t = performance.now() * 0.004;
 
   ctx.save();
   ctx.translate(cx, cy);
 
-  // Foso de agua
   ctx.fillStyle = '#29b6f6';
   ctx.beginPath(); ctx.roundRect(-w / 2 - 36, -h / 2 - 36, w + 72, h + 72, 26); ctx.fill();
 
-  // Puente sobre el foso
   ctx.fillStyle = '#6d4c41'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 3;
   ctx.fillRect(-44, h / 2 - 10, 88, 65); ctx.strokeRect(-44, h / 2 - 10, 88, 65);
 
-  // Muralla exterior
   ctx.fillStyle = '#78909c'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 16); ctx.fill(); ctx.stroke();
 
-  // Patio y torreón rojo
   ctx.fillStyle = '#546e7a'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.roundRect(-w / 2 + 34, -h / 2 + 34, w - 68, h - 68, 10); ctx.fill(); ctx.stroke();
 
@@ -409,12 +507,10 @@ function drawExteriorCastle(ctx) {
     ctx.beginPath(); ctx.arc(tx, ty, 20, 0, Math.PI * 2); ctx.fill();
   });
 
-  // Portón Monumental
   ctx.fillStyle = '#3e2723'; ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.roundRect(-46, h / 2 - 14, 92, 28, 6); ctx.fill(); ctx.stroke();
 
-  // 2 Guardias Reales custodiando el portón
-  [-68, 68].forEach(gx => drawSoldierUnit(ctx, gx, h / 2 + 32, Math.PI / 2, false));
+  [-68, 68].forEach(gx => drawDetailedSoldier(ctx, gx, h / 2 + 32, Math.PI / 2, false, t));
 
   if (Math.hypot(player.x - cx, player.y - (cy + h / 2 + 25)) < 150) {
     ctx.fillStyle = 'rgba(0,0,0,0.84)';
@@ -422,165 +518,108 @@ function drawExteriorCastle(ctx) {
     ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 14px "Fredoka", sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('🏰 [E] Entrar al Reino del Castillo', 0, h / 2 + 101);
   }
-
   ctx.restore();
 }
 
 function drawKingdomWorld(ctx) {
-  const nowSec = performance.now() * 0.001;
+  const t = performance.now() * 0.004;
+
+  // Rellenar todo el fondo de la pantalla alrededor del mapa interior para que jamás se vea el pasto exterior
+  ctx.fillStyle = kingdomMode === 'village' ? '#33691e' : '#10181c';
+  ctx.fillRect(-1500, -1500, 7000, 4500);
+
   if (kingdomMode === 'village') {
-    ctx.fillStyle = '#689f38'; ctx.fillRect(0, 0, 4000, 1100);
-    ctx.fillStyle = '#8d6e63'; ctx.fillRect(60, 150, 3880, 800);
-    ctx.fillStyle = '#bcaaa4'; ctx.fillRect(60, 420, 3880, 260);
+    ctx.fillStyle = '#558b2f'; ctx.fillRect(0, 0, 3600, 1100);
+    ctx.fillStyle = '#6d4c41'; ctx.fillRect(60, 120, 3480, 860);
+    ctx.fillStyle = '#a1887f'; ctx.fillRect(80, 410, 3440, 280);
 
-    // Fuente central del pueblo
-    ctx.fillStyle = '#90a4ae'; ctx.strokeStyle = '#37474f'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(1950, 550, 56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#29b6f6';
-    ctx.beginPath(); ctx.arc(1950, 550, 40, 0, Math.PI * 2); ctx.fill();
-
-    // Casas variadas del pueblo
-    for (let i = 0; i < villageHouses.length; i++) {
-      const h = villageHouses.at(i);
-      drawMedievalHouse(ctx, h.x, h.y, h.style);
+    ctx.fillStyle = 'rgba(62, 39, 35, 0.16)';
+    for (let ax = 120; ax < 3480; ax += 65) {
+      for (let ay = 430; ay < 670; ay += 48) {
+        ctx.beginPath(); ctx.roundRect(ax + (ay % 96 === 0 ? 18 : 0), ay, 42, 26, 5); ctx.fill();
+      }
     }
 
-    ctx.fillStyle = '#00e5ff'; ctx.fillRect(60, 450, 28, 200);
-    ctx.fillStyle = '#ffd54f'; ctx.fillRect(3912, 430, 32, 240);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px "Fredoka", sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('⬅️ [E] Salir al Exterior', 100, 555);
-    ctx.textAlign = 'right';
-    ctx.fillText('🏰 [E] Entrar al Palacio Real ➡️', 3895, 555);
-  } else if (kingdomMode === 'palace') {
-    ctx.fillStyle = '#263238'; ctx.fillRect(0, 0, 3800, 900);
-    ctx.fillStyle = '#eceff1'; ctx.fillRect(60, 180, 3680, 540);
-    ctx.fillStyle = '#b71c1c'; ctx.fillRect(60, 370, 3620, 160);
-    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 3; ctx.strokeRect(60, 370, 3620, 160);
+    ctx.fillStyle = '#cfd8dc'; ctx.beginPath(); ctx.arc(1800, 550, 130, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#78909c'; ctx.strokeStyle = '#37474f'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(1800, 550, 64, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#29b6f6';
+    ctx.beginPath(); ctx.arc(1800, 550, 46 + Math.sin(t * 4) * 2, 0, Math.PI * 2); ctx.fill();
 
-    // Columnas de mármol y antorchas encendidas
-    for (let cx = 380; cx <= 3450; cx += 340) {
-      [220, 680].forEach(cy => {
+    drawMarketStall(ctx, 1580, 360, '#d32f2f');
+    drawMarketStall(ctx, 2020, 360, '#1976d2');
+    drawMarketStall(ctx, 1580, 740, '#388e3c');
+    drawMarketStall(ctx, 2020, 740, '#fbc02d');
+
+    for (let i = 0; i < villageHouses.length; i++) {
+      const h = villageHouses.at(i);
+      drawDetailedHouse(ctx, h.x, h.y, h.style);
+    }
+
+    ctx.fillStyle = '#00e5ff'; ctx.fillRect(80, 440, 28, 220);
+    ctx.fillStyle = '#ffd54f'; ctx.fillRect(3492, 430, 28, 240);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px "Fredoka", sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('⬅️ [E] Salir al Exterior', 120, 555);
+    ctx.textAlign = 'right';
+    ctx.fillText('🏰 [E] Entrar al Palacio Real ➡️', 3475, 555);
+  } else if (kingdomMode === 'palace') {
+    ctx.fillStyle = '#1c2529'; ctx.fillRect(0, 0, 3400, 900);
+    ctx.fillStyle = '#eceff1'; ctx.fillRect(80, 170, 3240, 560);
+    ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 2;
+    for (let mx = 160; mx < 3300; mx += 110) { ctx.beginPath(); ctx.moveTo(mx, 170); ctx.lineTo(mx, 730); ctx.stroke(); }
+
+    ctx.fillStyle = '#b71c1c'; ctx.fillRect(80, 365, 3180, 170);
+    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4; ctx.strokeRect(80, 365, 3180, 170);
+
+    for (let x = 360; x <= 3020; x += 330) {
+      [225, 675].forEach(y => {
         ctx.fillStyle = '#cfd8dc'; ctx.strokeStyle = '#455a64'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        const flicker = Math.sin(nowSec * 14 + cx) * 3;
-        ctx.fillStyle = 'rgba(255, 152, 0, 0.35)';
-        ctx.beginPath(); ctx.arc(cx, cy, 34 + flicker, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ff6d00';
-        ctx.beginPath(); ctx.arc(cx, cy, 8 + flicker * 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const fl = Math.sin(t * 12 + x) * 3;
+        ctx.fillStyle = 'rgba(255, 152, 0, 0.35)'; ctx.beginPath(); ctx.arc(x, y, 36 + fl, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff6d00'; ctx.beginPath(); ctx.arc(x, y, 9 + fl * 0.4, 0, Math.PI * 2); ctx.fill();
       });
     }
 
-    // Trono de Oro al fondo
     ctx.fillStyle = '#ffb300'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.roundRect(3580, 380, 95, 140, 12); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(3170, 375, 95, 150, 14); ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = '#00e5ff'; ctx.fillRect(60, 370, 28, 160);
+    ctx.fillStyle = '#00e5ff'; ctx.fillRect(80, 370, 28, 160);
     ctx.fillStyle = '#263238'; ctx.font = 'bold 14px "Fredoka", sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('⬅️ [E] Volver al Pueblo', 100, 455);
+    ctx.fillText('⬅️ [E] Volver al Pueblo', 120, 455);
   }
 
-  // Dibujar Aldeanos, Soldados, Élite y EL REY
   for (let i = 0; i < kingdomEntities.length; i++) {
     const e = kingdomEntities.at(i);
-    if (e.kind === 'soldier' || e.kind === 'elite') {
-      ctx.save();
-      ctx.fillStyle = '#ff8a80'; ctx.font = 'bold 12px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+    if (e.kind === 'villager') {
+      ctx.save(); ctx.fillStyle = '#81d4fa'; ctx.font = 'bold 11px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5;
+      ctx.strokeText('Aldeano', e.x, e.y - 34); ctx.fillText('Aldeano', e.x, e.y - 34); ctx.restore();
+      drawDetailedVillager(ctx, e.x, e.y, e.angle, e.variant || i, t);
+    } else if (e.kind === 'soldier' || e.kind === 'elite') {
+      ctx.save(); ctx.fillStyle = '#ff8a80'; ctx.font = 'bold 12px "Fredoka", sans-serif'; ctx.textAlign = 'center';
       ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
       const lbl = e.kind === 'elite' ? 'Guardia de Élite' : 'Soldado Real';
       ctx.strokeText(lbl, e.x, e.y - 42); ctx.fillText(lbl, e.x, e.y - 42);
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(e.x - 24, e.y - 35, 48, 6);
       ctx.fillStyle = '#ff5252'; ctx.fillRect(e.x - 23, e.y - 34, 46 * Math.max(0, e.hp / e.maxHp), 4);
       ctx.restore();
-      drawSoldierUnit(ctx, e.x, e.y, e.angle, e.kind === 'elite');
-    } else if (e.kind === 'villager') {
-      ctx.save();
-      ctx.translate(e.x, e.y);
-      ctx.fillStyle = '#81d4fa'; ctx.font = 'bold 11px "Fredoka", sans-serif'; ctx.textAlign = 'center';
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5;
-      ctx.strokeText('Aldeano', 0, -34); ctx.fillText('Aldeano', 0, -34);
-      ctx.rotate(e.angle);
-      ctx.fillStyle = '#f5cba7'; ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(14, -18, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(14, 18, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = e.shirt || '#0288d1';
-      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f5cba7';
-      ctx.beginPath(); ctx.arc(2, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
+      drawDetailedSoldier(ctx, e.x, e.y, e.angle, e.kind === 'elite', t);
     } else if (e.kind === 'king') {
-      // Aviso rojo en el suelo si está cargando el DASH
       if (e.action === 'dash_warn') {
-        ctx.save();
-        ctx.translate(e.x, e.y);
-        ctx.rotate(e.dashAngle);
-        const pulse = 0.32 + Math.sin(nowSec * 20) * 0.18;
-        ctx.fillStyle = 'rgba(255, 23, 68, ' + pulse + ')';
-        ctx.fillRect(0, -36, 360, 72);
-        ctx.strokeStyle = '#ff1744'; ctx.lineWidth = 3;
-        ctx.strokeRect(0, -36, 360, 72);
+        ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.dashAngle);
+        const pulse = 0.32 + Math.sin(t * 20) * 0.18;
+        ctx.fillStyle = 'rgba(255, 23, 68, ' + pulse + ')'; ctx.fillRect(0, -36, 360, 72);
+        ctx.strokeStyle = '#ff1744'; ctx.lineWidth = 3; ctx.strokeRect(0, -36, 360, 72);
         ctx.restore();
       }
-
-      // Barra de vida y título de Jefe
-      ctx.save();
-      ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 16px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.save(); ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 16px "Fredoka", sans-serif'; ctx.textAlign = 'center';
       ctx.strokeStyle = '#000'; ctx.lineWidth = 3.5;
       ctx.strokeText('👑 EL REY (JEFE FINAL)', e.x, e.y - 62); ctx.fillText('👑 EL REY (JEFE FINAL)', e.x, e.y - 62);
       ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(e.x - 50, e.y - 54, 100, 8);
       ctx.fillStyle = '#ff1744'; ctx.fillRect(e.x - 49, e.y - 53, 98 * Math.max(0, e.hp / e.maxHp), 6);
       ctx.restore();
-
-      ctx.save();
-      ctx.translate(e.x, e.y);
-
-      // Aura de Remolino Real
-      if (e.action === 'whirlwind') {
-        ctx.save();
-        ctx.rotate(e.spinAngle);
-        ctx.strokeStyle = 'rgba(255, 213, 79, 0.8)'; ctx.lineWidth = 10;
-        ctx.beginPath(); ctx.arc(0, 0, 135, 0, Math.PI * 1.5); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 23, 68, 0.65)'; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(0, 0, 118, Math.PI, Math.PI * 2.4); ctx.stroke();
-        ctx.restore();
-      }
-
-      let renderAngle = e.angle;
-      if (e.action === 'slash') renderAngle += Math.sin((1 - e.actionTimer / 24) * Math.PI) * 1.25;
-      else if (e.action === 'dash_go') renderAngle = e.dashAngle;
-      else if (e.action === 'whirlwind') renderAngle = e.spinAngle;
-
-      ctx.rotate(renderAngle);
-      const r = 38;
-
-      ctx.fillStyle = '#b71c1c'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4.5;
-      ctx.beginPath(); ctx.arc(-12, 0, r + 8, Math.PI * 0.52, Math.PI * 1.48); ctx.fill(); ctx.stroke();
-
-      ctx.save();
-      if (e.action === 'dash_go') ctx.translate(28, 0);
-      else ctx.translate(18, 26);
-      ctx.fillStyle = '#eceff1'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(105, -5); ctx.lineTo(122, 0); ctx.lineTo(105, 5); ctx.lineTo(0, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ffd54f';
-      ctx.beginPath(); ctx.roundRect(-6, -18, 10, 36, 3); ctx.fill(); ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = '#ffe0b2'; ctx.strokeStyle = '#263238'; ctx.lineWidth = 3.8;
-      ctx.beginPath(); ctx.arc(20, -28, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(20, 28, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = '#ffb300';
-      ctx.beginPath(); ctx.arc(0, -32, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 32, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#e65100'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#d50000';
-      [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(a => {
-        ctx.beginPath(); ctx.arc(Math.cos(a) * 16, Math.sin(a) * 16, 3.8, 0, Math.PI * 2); ctx.fill();
-      });
-
-      ctx.restore();
+      drawDetailedKing(ctx, e.x, e.y, e.angle, e.action, e.actionTimer, e.dashAngle, e.spinAngle, t);
     }
   }
 }
