@@ -12,6 +12,9 @@ function giveCraftedHelmet(id, label) {
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); keys[k] = true;
   if (gameState !== 'playing') return;
+  if (k === 'q' && !isInventoryOpen && !isCraftingOpen && !isChatOpen && !isDiplomacyOpen && !activeDuel) {
+    if (typeof throwEquippedSpear === 'function' && throwEquippedSpear()) return;
+  }
   if (k === 'v' && gameState === 'playing' && !isInventoryOpen && !isCraftingOpen && !isChatOpen && !activeDuel) {
     if (typeof toggleDiplomacyModal === 'function') toggleDiplomacyModal();
     return;
@@ -66,6 +69,7 @@ window.addEventListener('keydown', (e) => {
     else effects.push({ x: player.x, y: player.y - 40, text: 'Necesitas 2 Frutas + 1 Oro', color: '#ff5252', life: 32 });
   }
   if (k === 'e') {
+    if (typeof handleCastlePortalInteract === 'function' && handleCastlePortalInteract()) return;
     if (isCraftingOpen) { isCraftingOpen = false; return; }
     if (!isInventoryOpen) {
       for (let i = 0; i < structures.length; i++) {
@@ -152,6 +156,7 @@ function performPrimaryAction() {
     }
   }
 
+  try { if (typeof hitKingdomEntities === 'function') hitKingdomEntities(hx, hy, dmg); } catch (err) {}
   for (let i = animals.length - 1; i >= 0; i--) {
     const a = animals.at(i);
     if (Math.hypot(hx - a.x, hy - a.y) < a.radius + 32) {
@@ -248,7 +253,8 @@ function loop() {
   }
   if (player.isAttacking) { player.attackProgress += player.attackSpeed; if (player.attackProgress >= 1) { player.isAttacking = false; player.attackProgress = 0; } }
   if (typeof updateDuel === 'function') updateDuel();
-  if (!activeDuel) updateAnimals(now, eq);
+  if (typeof updateKingdomInstance === 'function') updateKingdomInstance();
+  if (!activeDuel && (typeof kingdomMode === 'undefined' || kingdomMode === 'exterior')) updateAnimals(now, eq);
   if (gameState === 'playing' && playerPoisonTimer > 0) {
     playerPoisonTimer--;
     playerPoisonTick++;
@@ -343,6 +349,7 @@ function loop() {
   }
   ctx.strokeStyle = borderColor; ctx.lineWidth = 14; ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
 
+  if (typeof drawExteriorCastle === 'function') drawExteriorCastle(ctx);
   for (let i = 0; i < cabins.length; i++) drawCabinBaseAndWalls(ctx, cabins.at(i));
   animClock += 0.05;
   for (let i = 0; i < structures.length; i++) {
@@ -355,6 +362,7 @@ function loop() {
   }
 
   for (let i = 0; i < animals.length; i++) {
+    if (typeof kingdomMode !== 'undefined' && kingdomMode !== 'exterior') break;
     const a = animals.at(i);
     if (Math.abs(a.x - camX) < hw + 100 && Math.abs(a.y - camY) < hh + 100) {
       ctx.save(); ctx.translate(a.x, a.y);
@@ -405,6 +413,43 @@ function loop() {
       ctx.beginPath(); ctx.arc(lx, ly, player.handRadius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(rx, ry, player.handRadius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, player.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); drawHelmet(ctx, player.helmet, player.radius);
+    } else if (eq === 'spear') {
+      ctx.rotate(player.angle);
+      const sw = player.isAttacking ? Math.sin(player.attackProgress * Math.PI) : 0;
+      const bb = (typeof shieldBlockBlend === 'number') ? shieldBlockBlend : (player.isBlocking ? 1 : 0);
+      let lx = 8 + bb * 18, ly = -25 + bb * 23, shieldRot = -1.12 + bb * 1.18;
+      if (!player.isBlocking && sw > 0) { lx -= sw * 12; ly -= sw * 5; shieldRot -= sw * 0.42; }
+      else if (player.isBlocking && sw > 0) { lx += sw * 4; }
+      const thrustDist = player.isBlocking ? (sw * 34) : (sw * 48);
+      const rx = (player.isBlocking ? 2 : 5) + thrustDist, ry = player.isBlocking ? 21 : 18;
+      const spearRot = player.isBlocking ? 0.0 : (-0.06 + sw * 0.06);
+
+      ctx.save(); ctx.translate(rx, ry); ctx.rotate(spearRot);
+      if (typeof drawSpearModel === 'function') drawSpearModel(ctx, performance.now());
+      ctx.restore();
+
+      if (typeof hasShieldInHotbar === 'function' && hasShieldInHotbar()) {
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(shieldRot);
+        if (typeof drawShieldModel === 'function') drawShieldModel(ctx, player.isBlocking);
+        ctx.restore();
+      }
+      ctx.fillStyle = player.skinColor; ctx.strokeStyle = '#333'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, ry, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, player.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawHelmet(ctx, player.helmet, player.radius);
+    } else if (eq === 'shield') {
+      ctx.rotate(player.angle);
+      const bb = (typeof shieldBlockBlend === 'number') ? shieldBlockBlend : (player.isBlocking ? 1 : 0);
+      const lx = 8 + bb * 18, ly = -25 + bb * 23, shieldRot = -1.12 + bb * 1.18;
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(shieldRot);
+      if (typeof drawShieldModel === 'function') drawShieldModel(ctx, player.isBlocking);
+      ctx.restore();
+      ctx.fillStyle = player.skinColor; ctx.strokeStyle = '#333'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(14, 18, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, player.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawHelmet(ctx, player.helmet, player.radius);
     } else if (eq === 'katana') {
       ctx.rotate(player.angle);
       let rA = 0.85, rD = player.radius + 2, lA = -0.55, lD = player.radius + 3, kA = 2.15;
@@ -448,6 +493,7 @@ function loop() {
   }
   if (typeof updateAndDrawDyingMobs === 'function') updateAndDrawDyingMobs(ctx);
   if (typeof drawSlicedScorpions === 'function') drawSlicedScorpions(ctx);
+  if (typeof updateAndDrawSpears === 'function') updateAndDrawSpears(ctx);
   updateAndDrawVFX(ctx);
   for (let i = effects.length - 1; i >= 0; i--) {
     const ef = effects.at(i); ef.y -= 0.9; ef.life--; ctx.save(); ctx.font = 'bold 15px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = ef.color; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 3.5; ctx.strokeText(ef.text, ef.x, ef.y); ctx.fillText(ef.text, ef.x, ef.y); ctx.restore();

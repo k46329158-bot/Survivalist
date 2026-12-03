@@ -218,6 +218,7 @@ function drawHUD(nightAlpha, sunsetAlpha) {
 
   if (typeof drawMultiplayerHUD === 'function') drawMultiplayerHUD();
   if (typeof drawDiplomacyHUD === 'function') drawDiplomacyHUD();
+  if (typeof drawCastleUnlockHUD === 'function') drawCastleUnlockHUD();
   if (typeof drawLevelBar === 'function') drawLevelBar();
 
   const exp = keys.m && !isInventoryOpen && !isCraftingOpen, ms = exp ? Math.min(canvas.width, canvas.height) * 0.7 : 150;
@@ -237,6 +238,7 @@ function drawHUD(nightAlpha, sunsetAlpha) {
     const l = lakes.at(i); ctx.beginPath(); ctx.arc(mx + l.x * sc, my + l.y * sc, Math.max(2, l.radius * sc), 0, Math.PI * 2); ctx.fill();
   }
 
+  if (typeof EXTERIOR_CASTLE !== 'undefined') { ctx.fillStyle = '#ffd54f'; ctx.fillRect(mx + EXTERIOR_CASTLE.x * sc - 4.5, my + EXTERIOR_CASTLE.y * sc - 4.5, 9, 9); }
   for (let i = 0; i < cabins.length; i++) { ctx.fillStyle = cabins.at(i).woodCurrent >= 20 ? '#ffb300' : '#00e5ff'; ctx.fillRect(mx + cabins.at(i).x * sc - 2.5, my + cabins.at(i).y * sc - 2.5, 5, 5); }
   ctx.beginPath(); ctx.arc(mx + player.x * sc, my + player.y * sc, exp ? 6 : 4.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
   if (!exp) { ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.font = 'bold 11px "Fredoka", sans-serif'; ctx.fillText('[R: Plano (' + BUILD_LIST.at(selectedBuildIdx).name + ') | B: Colocar | F: Construir]', mx, my - 6); }
