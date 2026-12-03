@@ -459,6 +459,11 @@ function loop() {
       ctx.beginPath(); ctx.arc(0, 0, player.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       drawHelmet(ctx, player.helmet, player.radius);
     } else if (eq === 'katana') {
+      if (player.equippedShield && typeof drawShieldModel === 'function') {
+        const bb = (typeof shieldBlockBlend === 'number') ? shieldBlockBlend : (player.isBlocking ? 1 : 0);
+        const slx = 8 + bb * 18, sly = -25 + bb * 23, srot = -1.12 + bb * 1.18;
+        ctx.save(); ctx.translate(slx, sly); ctx.rotate(srot); drawShieldModel(ctx, player.isBlocking); ctx.restore();
+      }
       ctx.rotate(player.angle);
       let rA = 0.85, rD = player.radius + 2, lA = -0.55, lD = player.radius + 3, kA = 2.15;
       if (player.isBlocking || (activeDuel && activeDuel.kind === 'scorpion' && activeDuel.sliceCutscene === 0)) { rA = 0.88; rD = player.radius + 18; lA = -0.85; lD = player.radius + 2; kA = -1.42; }

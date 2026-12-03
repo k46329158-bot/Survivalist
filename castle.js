@@ -339,6 +339,8 @@ function hitKingdomEntities(hx, hy, dmg) {
           localStorage.setItem('surv_spear_unlocked', 'true');
           castleUnlockBanner = 280;
           addItemToInventory('gold', 15);
+          addItemToInventory('spear', 1);
+          addItemToInventory('shield', 1);
           if (typeof spawnParrySparks === 'function') spawnParrySparks(e.x, e.y, true);
           effects.push({ x: e.x, y: e.y - 55, text: '👑 ¡EL REY HA CAÍDO! (+500 XP)', color: '#ffd54f', life: 90 });
         } else {
