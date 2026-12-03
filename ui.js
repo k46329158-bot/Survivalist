@@ -303,3 +303,16 @@ function drawHUD(nightAlpha, sunsetAlpha) {
     ctx.restore();
   }
 }
+
+function updateShieldSlotButton() {
+  const btn = document.getElementById('shieldSlotBtn');
+  if (!btn) return;
+  if (player.equippedShield) {
+    btn.innerText = '🛡️ Escudo Táctico (Clic: Quitar)';
+    btn.style.background = '#0277bd';
+  } else {
+    const hasOne = inventory.some(x => x && x.id === 'shield');
+    btn.innerText = hasOne ? 'Equipar Escudo' : 'Vacío';
+    btn.style.background = hasOne ? '#2e7d32' : '#263238';
+  }
+}

@@ -55,3 +55,23 @@ function consumeItem(id, amount) {
 function syncHelmetFromSlot() {
   player.helmet = (helmetSlot && ITEM_DEFS[helmetSlot.id] && ITEM_DEFS[helmetSlot.id].isHelmet) ? helmetSlot.id : 'none';
 }
+
+function toggleEquipShieldFromSlot(idx) {
+  const it = inventory.at(idx);
+  if (it && it.id === 'shield' && !player.equippedShield) {
+    player.equippedShield = true;
+    it.count--;
+    if (it.count <= 0) inventory[idx] = null;
+    if (typeof renderInventoryUI === 'function') renderInventoryUI();
+    effects.push({ x: player.x, y: player.y - 38, text: '🛡️ Escudo equipado en mano izquierda', color: '#00e5ff', life: 32 });
+    return true;
+  }
+  return false;
+}
+function unequipShieldToInventory() {
+  if (!player.equippedShield) return;
+  player.equippedShield = false;
+  addItemToInventory('shield', 1);
+  if (typeof renderInventoryUI === 'function') renderInventoryUI();
+  effects.push({ x: player.x, y: player.y - 38, text: '🛡️ Escudo guardado', color: '#cfd8dc', life: 28 });
+}

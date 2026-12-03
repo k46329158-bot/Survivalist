@@ -3,6 +3,7 @@ const bleedingTargets = new Array();
 let shieldBlockBlend = 0;
 
 function hasShieldInHotbar() {
+  if (player.equippedShield) return true;
   for (let i = 0; i < 9; i++) {
     const it = inventory.at(i);
     if (it && (it.id === 'shield' || it.id === 'spear')) return true;

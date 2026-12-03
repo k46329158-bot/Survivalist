@@ -11,8 +11,8 @@ function initAnimalsForServer(seedStr) {
     const r = rng();
     let type = 'rabbit', hp = 30, speed = 4.4, radius = 18, meat = 1, dmg = 0;
     if (!nearCenter) {
-      if (r < 0.16) { type = 'wolf'; hp = 75; speed = 4.7; radius = 24; meat = 2; dmg = 16; }
-      else if (r < 0.46) { type = 'boar'; hp = 85; speed = 3.5; radius = 26; meat = 3; dmg = 12; }
+      if (r < 0.24) { type = 'wolf'; hp = 75; speed = 4.7; radius = 24; meat = 2; dmg = 16; }
+      else if (r < 0.56) { type = 'boar'; hp = 85; speed = 3.5; radius = 26; meat = 3; dmg = 12; }
     }
     let ax = nearCenter ? (MAP_SIZE / 2) + (rng() - 0.5) * 1100 : rng() * (MAP_SIZE - 400) + 200;
     let ay = nearCenter ? (MAP_SIZE / 2) + (rng() - 0.5) * 1100 : rng() * (MAP_SIZE - 400) + 200;
@@ -80,8 +80,8 @@ function spawnAnimal(nearCenter = false) {
   const r = Math.random();
   let type = 'rabbit', hp = 30, speed = 4.4, radius = 18, meat = 1, dmg = 0;
   if (!nearCenter) {
-    if (r < 0.16) { type = 'wolf'; hp = 75; speed = 4.7; radius = 24; meat = 2; dmg = 16; }
-    else if (r < 0.46) { type = 'boar'; hp = 85; speed = 3.5; radius = 26; meat = 3; dmg = 12; }
+    if (r < 0.24) { type = 'wolf'; hp = 75; speed = 4.7; radius = 24; meat = 2; dmg = 16; }
+    else if (r < 0.56) { type = 'boar'; hp = 85; speed = 3.5; radius = 26; meat = 3; dmg = 12; }
   }
   const ax = nearCenter ? (MAP_SIZE / 2) + (Math.random() - 0.5) * 1000 : Math.random() * (MAP_SIZE - 400) + 200;
   const ay = nearCenter ? (MAP_SIZE / 2) + (Math.random() - 0.5) * 1000 : Math.random() * (MAP_SIZE - 400) + 200;
@@ -143,7 +143,7 @@ function updateAnimals(now, eq) {
         }
         continue;
       }
-      if (a.aggro && d > 130 && d < 320 && a.attackCooldown <= 0) {
+      if (d > 110 && d < 350 && a.attackCooldown <= 0) {
         a.attackCooldown = 140;
         a.chargeWindup = 34;
         a.chargeAngle = Math.atan2(player.y - a.y, player.x - a.x);
@@ -152,7 +152,7 @@ function updateAnimals(now, eq) {
     }
 
     // 2. HABILIDAD ESPECIAL DEL LEOPARDO: Salto con Duelo Cinemático
-    if (a.type === 'leopard' && a.aggro && d < 240 && a.attackCooldown <= 0 && gameState === 'playing' && !activeDuel) {
+    if (a.type === 'leopard' && d < 270 && a.attackCooldown <= 0 && gameState === 'playing' && !activeDuel) {
       a.attackCooldown = 160;
       if (typeof startAnimalDuel === 'function') {
         startAnimalDuel(a, 'leopard');
@@ -161,7 +161,7 @@ function updateAnimals(now, eq) {
     }
 
     // 3. HABILIDAD ESPECIAL DEL ESCORPIÓN: Pinzas con Duelo Cinemático
-    if (a.type === 'scorpion' && a.aggro && d < 88 && a.attackCooldown <= 0 && gameState === 'playing' && !activeDuel) {
+    if (a.type === 'scorpion' && d < 105 && a.attackCooldown <= 0 && gameState === 'playing' && !activeDuel) {
       a.attackCooldown = 170;
       if (typeof startAnimalDuel === 'function') {
         startAnimalDuel(a, 'scorpion');
