@@ -219,6 +219,7 @@ function drawHUD(nightAlpha, sunsetAlpha) {
   if (typeof drawMultiplayerHUD === 'function') drawMultiplayerHUD();
   if (typeof drawDiplomacyHUD === 'function') drawDiplomacyHUD();
   if (typeof drawCastleUnlockHUD === 'function') drawCastleUnlockHUD();
+  drawCanvasShieldSlot();
   if (typeof drawLevelBar === 'function') drawLevelBar();
 
   const exp = keys.m && !isInventoryOpen && !isCraftingOpen, ms = exp ? Math.min(canvas.width, canvas.height) * 0.7 : 150;
@@ -316,3 +317,43 @@ function updateShieldSlotButton() {
     btn.style.background = hasOne ? '#2e7d32' : '#263238';
   }
 }
+
+
+function drawCanvasShieldSlot() {
+  if (!isInventoryOpen || gameState !== 'playing') return;
+  const bx = canvas.width / 2 + 135;
+  const by = canvas.height / 2 - 145;
+  window._shieldSlotRect = { x: bx, y: by, w: 155, h: 42 };
+  ctx.save();
+  ctx.fillStyle = player.equippedShield ? '#0277bd' : '#263238';
+  ctx.strokeStyle = '#ffd54f';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(bx, by, 155, 42, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 13px "Fredoka", sans-serif';
+  ctx.textAlign = 'center';
+  const hasSh = inventory.some(x => x && x.id === 'shield');
+  const txt = player.equippedShield ? '🛡️ Escudo: PUESTO' : (hasSh ? '🛡️ Equipar Escudo' : '🛡️ Mano Izq: Vacía');
+  ctx.fillText(txt, bx + 77, by + 26);
+  ctx.restore();
+}
+
+window.addEventListener('mousedown', (e) => {
+  if (!isInventoryOpen || !window._shieldSlotRect) return;
+  const r = window._shieldSlotRect;
+  if (e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h) {
+    if (player.equippedShield) {
+      player.equippedShield = false;
+      addItemToInventory('shield', 1);
+      effects.push({ x: player.x, y: player.y - 38, text: '🛡️ Escudo guardado', color: '#cfd8dc', life: 28 });
+    } else {
+      const idx = inventory.findIndex(x => x && x.id === 'shield');
+      if (idx !== -1) {
+        player.equippedShield = true;
+        inventory[idx].count--;
+        if (inventory[idx].count <= 0) inventory[idx] = null;
+        effects.push({ x: player.x, y: player.y - 38, text: '🛡️ Escudo equipado en Mano Izquierda', color: '#00e5ff', life: 32 });
+      }
+    }
+  }
+});
