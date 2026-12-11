@@ -284,7 +284,7 @@ function enterKingdomPalace() {
   }
 
   kingdomEntities.push({
-    kind: 'king', x: 3060, y: 450, hp: 700, maxHp: 700, angle: Math.PI, cd: 50,
+    kind: 'king', x: 3060, y: 450, hp: 1800, maxHp: 1800, angle: Math.PI, cd: 28,
     action: 'idle', actionTimer: 0, dashAngle: Math.PI, spinAngle: 0, abilityCycle: 0
   });
 
@@ -339,8 +339,9 @@ function hitKingdomEntities(hx, hy, dmg) {
           localStorage.setItem('surv_spear_unlocked', 'true');
           castleUnlockBanner = 280;
           addItemToInventory('gold', 15);
-          addItemToInventory('spear', 1);
-          addItemToInventory('shield', 1);
+          if (!addItemToInventory('spear', 1)) { inventory[inventory.length - 2] = { id: 'spear', count: 1 }; }
+          if (!addItemToInventory('shield', 1)) { inventory[inventory.length - 1] = { id: 'shield', count: 1 }; }
+          if (typeof renderInventoryUI === 'function') renderInventoryUI();
           if (typeof spawnParrySparks === 'function') spawnParrySparks(e.x, e.y, true);
           effects.push({ x: e.x, y: e.y - 55, text: '👑 ¡EL REY HA CAÍDO! (+500 XP)', color: '#ffd54f', life: 90 });
         } else {
@@ -421,7 +422,7 @@ function updateKingdomInstance() {
               effects.push({ x: player.x, y: player.y - 42, text: '👑 ¡ESTOCADA DASH! -' + dmg + ' HP', color: '#ff1744', life: 36 });
             }
           }
-          if (e.actionTimer === 0) { e.action = 'idle'; e.cd = 45; }
+          if (e.actionTimer === 0) { e.action = 'idle'; e.cd = (e.hp <= 900) ? 20 : 30; }
         } else if (e.action === 'whirlwind') {
           e.spinAngle += 0.58;
           e.x += Math.cos(e.angle) * 2.4; e.y += Math.sin(e.angle) * 2.4;
@@ -436,7 +437,7 @@ function updateKingdomInstance() {
               effects.push({ x: player.x, y: player.y - 36, text: '🌀 ¡REMOLINO REAL! -' + dmg + ' HP', color: '#ff1744', life: 26 });
             }
           }
-          if (e.actionTimer === 0) { e.action = 'idle'; e.spinAngle = 0; e.cd = 50; }
+          if (e.actionTimer === 0) { e.action = 'idle'; e.spinAngle = 0; e.cd = (e.hp <= 900) ? 22 : 32; }
         } else if (e.action === 'slash') {
           if (e.actionTimer === 10 && Math.hypot(player.x - e.x, player.y - e.y) < 120 && gameState === 'playing') {
             if (player.isBlocking) {
@@ -449,26 +450,33 @@ function updateKingdomInstance() {
               effects.push({ x: player.x, y: player.y - 40, text: '👑 ¡MANDOBLE REAL! -' + dmg + ' HP', color: '#ff1744', life: 32 });
             }
           }
-          if (e.actionTimer === 0) { e.action = 'idle'; e.cd = 42; }
+          if (e.actionTimer === 0) { e.action = 'idle'; e.cd = (e.hp <= 900) ? 18 : 26; }
         }
-      } else if (d < 680) {
+      } else if (d < 780) {
+        const phase2 = e.hp <= (e.maxHp * 0.5);
+        if (phase2 && !e.enraged) {
+          e.enraged = true;
+          effects.push({ x: e.x, y: e.y - 68, text: '🔥 ¡FASE 2: FURIA DEL REY! 🔥', color: '#ff1744', life: 55 });
+        }
         e.angle = Math.atan2(player.y - e.y, player.x - e.x);
         if (e.cd <= 0) {
           const move = e.abilityCycle % 3;
           e.abilityCycle++;
-          if (move === 0 && d < 420) {
-            e.action = 'dash_warn'; e.actionTimer = 36; e.dashAngle = e.angle;
-            effects.push({ x: e.x, y: e.y - 54, text: '⚠️ ¡EL REY PREPARA UN DASH! (ESQUIVA)', color: '#ff1744', life: 36 });
-          } else if (move === 1 && d < 220) {
-            e.action = 'whirlwind'; e.actionTimer = 54; e.spinAngle = 0;
+          if (move === 0 && d < 520) {
+            e.action = 'dash_warn'; e.actionTimer = phase2 ? 26 : 32; e.dashAngle = e.angle;
+            effects.push({ x: e.x, y: e.y - 54, text: '⚠️ ¡EL REY PREPARA UN DASH! (ESQUIVA)', color: '#ff1744', life: 32 });
+          } else if (move === 1 && d < 260) {
+            e.action = 'whirlwind'; e.actionTimer = phase2 ? 68 : 54; e.spinAngle = 0;
             effects.push({ x: e.x, y: e.y - 54, text: '🌀 ¡REMOLINO REAL!', color: '#ffd54f', life: 40 });
-          } else if (d < 125) {
-            e.action = 'slash'; e.actionTimer = 24;
+          } else if (d < 135) {
+            e.action = 'slash'; e.actionTimer = phase2 ? 18 : 22;
           } else {
-            e.x += Math.cos(e.angle) * 3.6; e.y += Math.sin(e.angle) * 3.6;
+            const spd = phase2 ? 5.2 : 4.3;
+            e.x += Math.cos(e.angle) * spd; e.y += Math.sin(e.angle) * spd;
           }
-        } else if (d > 85) {
-          e.x += Math.cos(e.angle) * 3.4; e.y += Math.sin(e.angle) * 3.4;
+        } else if (d > 80) {
+          const spd = phase2 ? 4.9 : 4.0;
+          e.x += Math.cos(e.angle) * spd; e.y += Math.sin(e.angle) * spd;
         }
       }
     }
